@@ -12,6 +12,7 @@ model Customer {
   id          String   @id @default(uuid())
   lineUid     String   @unique @map("line_uid")
   displayName String   @map("display_name")
+  phone       String?  @map("phone")
   createdAt   DateTime @default(now()) @map("created_at")
   orders      Order[]
 
@@ -21,6 +22,7 @@ model Customer {
 // ตารางออเดอร์งาน (พร้อมระบบคิวงาน)
 model Order {
   id         String    @id @default(uuid())
+  orderCode  String?   @unique @map("order_code")
   customerId String    @map("customer_id")
   title      String
   totalPrice Decimal   @map("total_price") @db.Decimal(10, 2)

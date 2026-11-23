@@ -6,12 +6,14 @@ export type Customer = {
   id: string;
   lineUid: string;
   displayName: string;
+  phone?: string | null;
   createdAt: string;
 };
 
 // ข้อมูลออเดอร์ (สำหรับฝั่ง Client ที่ไม่มี customer nested)
 export type Order = {
   id: string;
+  orderCode?: string | null;
   title: string;
   totalPrice: number;
   status: OrderStatus;
@@ -29,8 +31,9 @@ export type OrderWithCustomer = Order & {
 
 // ข้อมูลที่ส่งมาจากฟอร์มสร้างออเดอร์ใหม่ (Admin Dashboard)
 export type CreateOrderPayload = {
-  lineUid: string;
+  lineUid?: string;
   displayName: string;
+  phone?: string;
   title: string;
   totalPrice: number;
   dueDate: string | null;

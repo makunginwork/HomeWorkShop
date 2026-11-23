@@ -1,205 +1,319 @@
 "use client";
-import { useState } from "react";
 
-// 1. ประกาศ Type ที่ชัดเจนแทนการใช้ any
-type Order = {
+import { useState } from "react";
+import Link from "next/link";
+import { OrderStatus } from "@/types";
+
+type OrderItem = {
   id: string;
+  orderCode?: string | null;
   title: string;
   totalPrice: number;
-  status: "PENDING_DEPOSIT" | "IN_PROGRESS" | "DELIVERED";
-  dueDate?: string;
+  status: OrderStatus;
+  dueDate?: string | null;
+  startDate: string;
   updatedAt: string;
-  fileLink?: string;
+  fileLink?: string | null;
+  customer?: {
+    displayName: string;
+  };
 };
 
-export default function ClientDashboard() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<"CURRENT" | "ARCHIVE">("CURRENT");
-  const [testUid, setTestUid] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+function StatusBadge({ status }: { status: OrderStatus }) {
+  switch (status) {
+    case "PENDING_DEPOSIT":
+      return (
+        <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full text-xs font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          รอมัดจำ / ยืนยันคิว
+        </span>
+      );
+    case "IN_PROGRESS":
+      return (
+        <span className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full text-xs font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+          กำลังดำเนินการ
+        </span>
+      );
+    case "DELIVERED":
+      return (
+        <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          ส่งมอบงานเรียบร้อย
+        </span>
+      );
+    default:
+      return null;
+  }
+}
 
-  const handleLogin = async (e: React.FormEvent) => {
+function ProgressTracker({ status }: { status: OrderStatus }) {
+  const steps = [
+    { key: "PENDING_DEPOSIT", label: "รอมัดจำ" },
+    { key: "IN_PROGRESS", label: "กำลังทำ" },
+    { key: "DELIVERED", label: "ส่งมอบงาน" },
+  ];
+
+  const currentIdx =
+    status === "DELIVERED" ? 2 : status === "IN_PROGRESS" ? 1 : 0;
+
+  return (
+    <div className="py-3">
+      <div className="flex items-center justify-between relative">
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 -z-0"></div>
+        <div
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 transition-all duration-500 -z-0"
+          style={{ width: `${(currentIdx / 2) * 100}%` }}
+        ></div>
+
+        {steps.map((s, idx) => {
+          const isDone = idx <= currentIdx;
+          const isCurrent = idx === currentIdx;
+          return (
+            <div key={s.key} className="flex flex-col items-center relative z-10">
+              <div
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition shadow-xs ${
+                  isCurrent
+                    ? "bg-blue-600 text-white ring-4 ring-blue-100"
+                    : isDone
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-200 text-gray-500"
+                }`}
+              >
+                {isDone ? "✓" : idx + 1}
+              </div>
+              <span
+                className={`text-[11px] mt-1.5 font-medium whitespace-nowrap ${
+                  isCurrent
+                    ? "text-blue-700 font-bold"
+                    : isDone
+                    ? "text-gray-700"
+                    : "text-gray-400"
+                }`}
+              >
+                {s.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default function ClientDashboard() {
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!testUid) return;
+    if (!searchQuery.trim()) return;
 
     setIsLoading(true);
+    setErrorMessage("");
+
     try {
       const res = await fetch("/api/client/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lineUid: testUid }),
+        body: JSON.stringify({ query: searchQuery.trim() }),
       });
 
       const data = await res.json();
 
-      // 2. ดักจับ HTTP Error Code อย่างรัดกุม
-      if (!res.ok)
-        throw new Error(data?.error || "เกิดข้อผิดพลาดในการดึงข้อมูล");
-      if (!Array.isArray(data))
-        throw new Error("รูปแบบข้อมูลที่ได้รับไม่ถูกต้อง");
+      if (!res.ok) {
+        setErrorMessage(data?.error || "เกิดข้อผิดพลาดในการค้นหา");
+        setOrders([]);
+        return;
+      }
 
-      setOrders(data);
-      setIsLoggedIn(true);
-    } catch (error: any) {
-      alert(error.message);
+      if (!Array.isArray(data) || data.length === 0) {
+        setErrorMessage(
+          "ไม่พบข้อมูลออเดอร์ที่ตรงกับคำค้นหา กรุณาตรวจสอบรหัสงานหรือสอบถามแอดมินทาง LINE"
+        );
+        setOrders([]);
+      } else {
+        setOrders(data);
+      }
+      setHasSearched(true);
+    } catch {
+      setErrorMessage("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const currentOrders = orders.filter((o) => o.status !== "DELIVERED");
-  const archiveOrders = orders.filter((o) => o.status === "DELIVERED");
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "PENDING_DEPOSIT":
-        return (
-          <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-medium">
-            รอมัดจำ
-          </span>
-        );
-      case "IN_PROGRESS":
-        return (
-          <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium">
-            กำลังดำเนินการ
-          </span>
-        );
-      case "DELIVERED":
-        return (
-          <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
-            ส่งมอบแล้ว
-          </span>
-        );
-      default:
-        return null;
-    }
+  const handleReset = () => {
+    setOrders([]);
+    setSearchQuery("");
+    setHasSearched(false);
+    setErrorMessage("");
   };
 
-  if (!isLoggedIn) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 w-full max-w-sm text-center space-y-6">
-          <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl">
-            📱
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-blue-50/40 via-white to-gray-50 py-10 px-4 sm:px-6">
+      <div className="max-w-xl mx-auto space-y-6">
+        {/* Navigation Bar */}
+        <div className="flex items-center justify-between text-xs text-gray-500">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium hover:underline"
+          >
+            ← กลับหน้าหลัก
+          </Link>
+          <Link
+            href="/contact"
+            className="text-gray-500 hover:text-gray-800 transition"
+          >
+            💬 ติดต่อแอดมิน LINE
+          </Link>
+        </div>
+
+        {/* Card Header */}
+        <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100 text-center space-y-3">
+          <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-xs">
+            📦
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-800">
-              จำลองการเข้าสู่ระบบ LINE
+            <h1 className="text-2xl font-bold text-gray-900">
+              ติดตามสถานะงานของคุณ
             </h1>
-            <p className="text-sm text-gray-500 mt-2">
-              กรอก UID ลูกค้าที่สร้างไว้ใน Admin เพื่อดูผลลัพธ์
+            <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
+              ตรวจสอบความคืบหน้า กำหนดส่งมอบ และดาวน์โหลดไฟล์งานได้ตลอด 24 ชั่วโมง
             </p>
           </div>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <input
-              required
-              type="text"
-              value={testUid}
-              onChange={(e) => setTestUid(e.target.value)}
-              placeholder="กรอก UID เช่น U123..."
-              className="w-full border rounded-xl p-3 text-sm text-center"
-            />
+
+          {/* Search Box */}
+          <form onSubmit={handleSearch} className="pt-3 space-y-3">
+            <div className="relative">
+              <input
+                type="text"
+                required
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="กรอกรหัสงาน (เช่น HW-2401) หรือ เบอร์โทรศัพท์"
+                className="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-500 rounded-2xl px-4 py-3.5 text-sm text-center outline-none focus:ring-4 focus:ring-blue-100 transition shadow-inner font-mono"
+              />
+            </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-green-500 hover:bg-green-600 text-white font-medium py-3 rounded-xl transition"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3.5 rounded-2xl text-sm transition shadow-md hover:shadow-lg disabled:opacity-60 flex items-center justify-center gap-2"
             >
-              {isLoading ? "กำลังโหลด..." : "เข้าสู่ระบบ (LIFF Mock)"}
+              {isLoading ? (
+                <span>⏳ กำลังตรวจสอบ...</span>
+              ) : (
+                <span>🔍 ตรวจสอบสถานะงาน</span>
+              )}
             </button>
           </form>
+
+          <p className="text-[11px] text-gray-400 pt-1">
+            💡 รหัสติดตามงานสามารถสอบถามได้จากแอดมินในแชท LINE ตอนสั่งงาน
+          </p>
         </div>
-      </div>
-    );
-  }
 
-  return (
-    <div className="min-h-screen bg-gray-50 max-w-md mx-auto shadow-xl relative">
-      <header className="bg-white px-6 py-8 rounded-b-3xl shadow-sm mb-6 text-center">
-        <h1 className="text-2xl font-bold text-gray-800">สถานะงานของคุณ</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          อัปเดตล่าสุด: {new Date().toLocaleDateString("th-TH")}
-        </p>
-      </header>
+        {/* Error Alert */}
+        {errorMessage && (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-xs space-y-2 text-center animate-fade-in">
+            <p className="font-semibold">⚠️ {errorMessage}</p>
+            <div className="pt-1">
+              <Link
+                href="/contact"
+                className="inline-block bg-white text-red-600 border border-red-200 hover:bg-red-50 px-3 py-1 rounded-lg font-medium text-[11px] transition shadow-xs"
+              >
+                สอบถามแอดมินทาง LINE →
+              </Link>
+            </div>
+          </div>
+        )}
 
-      <div className="px-6 flex space-x-2 mb-6">
-        <button
-          onClick={() => setActiveTab("CURRENT")}
-          className={`flex-1 py-3 text-sm font-medium rounded-xl transition ${activeTab === "CURRENT" ? "bg-blue-600 text-white shadow-md" : "bg-white text-gray-500 border border-gray-200"}`}
-        >
-          งานปัจจุบัน ({currentOrders.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("ARCHIVE")}
-          className={`flex-1 py-3 text-sm font-medium rounded-xl transition ${activeTab === "ARCHIVE" ? "bg-blue-600 text-white shadow-md" : "bg-white text-gray-500 border border-gray-200"}`}
-        >
-          คลังผลงาน ({archiveOrders.length})
-        </button>
-      </div>
+        {/* Search Results */}
+        {hasSearched && orders.length > 0 && (
+          <div className="space-y-4 animate-scale-up">
+            <div className="flex items-center justify-between px-2 text-xs">
+              <span className="font-bold text-gray-700">
+                พบ {orders.length} รายการงาน
+              </span>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="text-blue-600 hover:underline"
+              >
+                ค้นหารหัสอื่น ✕
+              </button>
+            </div>
 
-      <div className="px-6 pb-20 space-y-4">
-        {activeTab === "CURRENT" ? (
-          currentOrders.length === 0 ? (
-            <p className="text-center text-gray-400 py-10 text-sm">
-              ไม่มีงานที่กำลังดำเนินการ
-            </p>
-          ) : (
-            currentOrders.map((order) => (
+            {orders.map((order) => (
               <div
                 key={order.id}
-                className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100"
+                className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm space-y-4"
               >
-                <div className="flex justify-between items-start mb-3">
-                  <h3 className="font-bold text-gray-800 text-lg leading-tight">
-                    {order.title}
-                  </h3>
-                  {getStatusBadge(order.status)}
+                {/* Header row */}
+                <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+                  <div>
+                    {order.orderCode && (
+                      <span className="inline-block font-mono font-bold text-xs bg-gray-100 text-gray-700 px-2.5 py-0.5 rounded-lg mb-1">
+                        รหัส: {order.orderCode}
+                      </span>
+                    )}
+                    <h3 className="font-bold text-gray-900 text-base leading-snug">
+                      {order.title}
+                    </h3>
+                  </div>
+                  <StatusBadge status={order.status} />
                 </div>
-                <div className="text-sm text-gray-500 space-y-1">
-                  <p>ราคา: ฿{order.totalPrice}</p>
-                  <p>
-                    กำหนดส่ง:{" "}
-                    {order.dueDate
-                      ? new Date(order.dueDate).toLocaleDateString("th-TH")
-                      : "ไม่ได้กำหนด"}
-                  </p>
+
+                {/* Progress bar */}
+                <ProgressTracker status={order.status} />
+
+                {/* Details grid */}
+                <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-100 grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <span className="text-gray-400 block text-[11px]">ยอดค่าบริการ</span>
+                    <span className="font-semibold text-gray-800">
+                      ฿{Number(order.totalPrice).toLocaleString()}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-400 block text-[11px]">กำหนดส่งมอบ</span>
+                    <span className="font-semibold text-gray-800">
+                      {order.dueDate
+                        ? new Date(order.dueDate).toLocaleDateString("th-TH")
+                        : "ตามที่ตกลงในแชท"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* File download button if DELIVERED */}
+                {order.status === "DELIVERED" && order.fileLink && (
+                  <div className="pt-1">
+                    <a
+                      href={order.fileLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-xl text-xs transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-center"
+                    >
+                      <span>📥 ดาวน์โหลดไฟล์งานสำเร็จ</span>
+                    </a>
+                  </div>
+                )}
+
+                {/* Contact button */}
+                <div className="pt-2 text-center">
+                  <Link
+                    href="/contact"
+                    className="text-xs text-gray-400 hover:text-blue-600 transition"
+                  >
+                    มีข้อสงสัยหรือต้องการปรับแก้งาน? ทัก LINE แอดมินได้เลย →
+                  </Link>
                 </div>
               </div>
-            ))
-          )
-        ) : archiveOrders.length === 0 ? (
-          <p className="text-center text-gray-400 py-10 text-sm">
-            ยังไม่มีผลงานที่ส่งมอบแล้ว
-          </p>
-        ) : (
-          archiveOrders.map((order) => (
-            <div
-              key={order.id}
-              className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col"
-            >
-              <h3 className="font-bold text-gray-800 text-lg leading-tight mb-2">
-                {order.title}
-              </h3>
-              <p className="text-xs text-gray-400 mb-4">
-                เสร็จสิ้นเมื่อ:{" "}
-                {new Date(order.updatedAt).toLocaleDateString("th-TH")}
-              </p>
-              {order.fileLink ? (
-                <a
-                  href={order.fileLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full text-center bg-green-50 text-green-700 font-medium py-3 rounded-xl border border-green-200 hover:bg-green-100 transition"
-                >
-                  ดาวน์โหลดไฟล์งาน
-                </a>
-              ) : (
-                <p className="text-sm text-red-500 text-center">
-                  ไม่มีลิงก์ไฟล์
-                </p>
-              )}
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
     </div>

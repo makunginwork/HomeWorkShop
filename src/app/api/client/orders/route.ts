@@ -4,30 +4,61 @@ import prisma from "@/lib/db";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { lineUid } = body;
+    const query = String(body.query || body.lineUid || body.orderCode || body.search || "").trim();
 
-    // ตรวจสอบความถูกต้องของ Line UID
-    if (!lineUid || typeof lineUid !== "string" || !lineUid.trim()) {
+    // ตรวจสอบว่ามีการส่งคำค้นหามาหรือไม่
+    if (!query) {
       return NextResponse.json(
-        { error: "ไม่อนุญาตให้เข้าถึง: ขาดข้อมูลระบุตัวตน" },
+        { error: "กรุณาระบุ รหัสออเดอร์ (เช่น HW-2401) หรือ เบอร์โทรศัพท์" },
         { status: 400 }
       );
     }
 
-    const sanitizedUid = lineUid.trim().slice(0, 100);
+    const sanitized = query.slice(0, 100);
+    const upperCode = sanitized.toUpperCase();
 
-    // ค้นหาลูกค้าและดึงออเดอร์ทั้งหมดของลูกค้ารายนี้ เรียงจากงานล่าสุดไปหางานเก่า
-    const customer = await prisma.customer.findUnique({
-      where: { lineUid: sanitizedUid },
+    // 1. ค้นหาโดยตรงจาก Order Code (เช่น HW-2401 หรือตัวเลข 2401)
+    const matchedByCode = await prisma.order.findFirst({
+      where: {
+        OR: [
+          { orderCode: upperCode },
+          { orderCode: `HW-${upperCode}` },
+          { id: sanitized },
+        ],
+      },
       include: {
-        orders: {
-          orderBy: { createdAt: "desc" },
+        customer: {
+          select: { displayName: true },
         },
       },
     });
 
-    // หากไม่พบลูกค้า ให้ส่งอาร์เรย์ว่างกลับไป
-    if (!customer) {
+    if (matchedByCode) {
+      return NextResponse.json([matchedByCode], { status: 200 });
+    }
+
+    // 2. ค้นหาจากข้อมูลลูกค้า (เบอร์โทรศัพท์, LINE UID หรือชื่อลูกค้า)
+    const customer = await prisma.customer.findFirst({
+      where: {
+        OR: [
+          { phone: sanitized },
+          { lineUid: sanitized },
+          { displayName: { equals: sanitized, mode: "insensitive" } },
+        ],
+      },
+      include: {
+        orders: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            customer: {
+              select: { displayName: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!customer || customer.orders.length === 0) {
       return NextResponse.json([], { status: 200 });
     }
 
@@ -35,7 +66,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Client orders error:", error);
     return NextResponse.json(
-      { error: "เกิดข้อผิดพลาดในการดึงข้อมูลออเดอร์ลูกค้า" },
+      { error: "เกิดข้อผิดพลาดในการค้นหาสถานะงาน" },
       { status: 500 }
     );
   }
