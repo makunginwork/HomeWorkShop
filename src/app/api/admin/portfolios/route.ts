@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
 
@@ -70,6 +71,13 @@ export async function POST(req: NextRequest) {
         images: { orderBy: { sortOrder: "asc" } },
       },
     });
+
+    // อัปเดตแคช CDN หน้าเว็บทันที
+    revalidatePath("/");
+    revalidatePath("/portfolio");
+    if (portfolio.category?.slug) {
+      revalidatePath(`/portfolio/${portfolio.category.slug}`);
+    }
 
     return NextResponse.json(portfolio, { status: 201 });
   } catch (error) {

@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// ISR: แคชหน้ารายละเอียดบทความบน Edge CDN
+export const revalidate = 3600;
 
 // ============================================================
 // generateMetadata — SEO แบบ Dynamic ต่อบทความ

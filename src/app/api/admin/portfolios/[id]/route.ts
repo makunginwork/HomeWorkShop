@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
@@ -66,6 +67,13 @@ export async function PUT(
       },
     });
 
+    // อัปเดตแคช CDN หน้าเว็บทันที
+    revalidatePath("/");
+    revalidatePath("/portfolio");
+    if (finalPortfolio?.category?.slug) {
+      revalidatePath(`/portfolio/${finalPortfolio.category.slug}`);
+    }
+
     return NextResponse.json(finalPortfolio || updated);
   } catch (error) {
     if (
@@ -96,6 +104,11 @@ export async function DELETE(
   try {
     const { id } = await params;
     await prisma.portfolio.delete({ where: { id } });
+
+    // อัปเดตแคช CDN หน้าเว็บทันที
+    revalidatePath("/");
+    revalidatePath("/portfolio");
+
     return NextResponse.json({ message: "ลบผลงานสำเร็จ" });
   } catch (error) {
     if (

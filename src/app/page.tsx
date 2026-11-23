@@ -2,8 +2,8 @@ import Link from "next/link";
 import prisma from "@/lib/db";
 import CustomerReviews from "@/components/CustomerReviews";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// ISR: แคชหน้าเว็บล่วงหน้าบน Edge CDN 1 ชม. (และอัปเดตทันทีผ่าน On-Demand Revalidation)
+export const revalidate = 3600;
 
 // หมวดหมู่บริการทั้งหมดที่รับทำ
 const services = [

@@ -2,8 +2,8 @@ import Link from "next/link";
 import prisma from "@/lib/db";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// ISR: แคชหน้าเว็บล่วงหน้าบน Edge CDN โหลดไว ไม่ต้องรอ Cold Start
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "ผลงานของเรา | James Workspace",
