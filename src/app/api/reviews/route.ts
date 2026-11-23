@@ -13,13 +13,11 @@ export async function GET() {
       take: 50,
     });
     return NextResponse.json(reviews);
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error fetching reviews:", error);
     return NextResponse.json(
       {
         error: "ไม่สามารถดึงข้อมูลรีวิวได้",
-        details: error?.message || String(error),
-        code: error?.code,
       },
       { status: 500 }
     );
