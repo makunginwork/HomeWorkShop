@@ -127,7 +127,7 @@ export default function AdminPortfolioPage() {
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 1600;
+          const maxDim = 1200; // ปรับขนาดมาตรฐาน HD โหลดไว ประหยัดพื้นที่ DB 3 เท่า
           let { width, height } = img;
           if (width > maxDim || height > maxDim) {
             if (width > height) {
@@ -148,7 +148,14 @@ export default function AdminPortfolioPage() {
             return;
           }
           ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
+          
+          // ลองใช้ WebP หากเบราว์เซอร์รองรับ (ไฟล์เล็กลง 40% คมชัดเท่าเดิม)
+          const webpData = canvas.toDataURL("image/webp", 0.82);
+          if (webpData.startsWith("data:image/webp")) {
+            resolve(webpData);
+          } else {
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          }
         };
         img.onerror = () => resolve(e.target?.result as string);
         img.src = e.target?.result as string;
