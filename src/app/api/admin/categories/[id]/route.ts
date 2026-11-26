@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
@@ -38,6 +39,10 @@ export async function PUT(
       },
     });
 
+    revalidatePath("/");
+    revalidatePath("/portfolio");
+    revalidatePath(`/portfolio/${updated.slug}`);
+
     return NextResponse.json(updated);
   } catch (error) {
     if (
@@ -63,7 +68,12 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    await prisma.category.delete({ where: { id } });
+    const deleted = await prisma.category.delete({ where: { id } });
+
+    revalidatePath("/");
+    revalidatePath("/portfolio");
+    revalidatePath(`/portfolio/${deleted.slug}`);
+
     return NextResponse.json({ message: "ลบประเภทงานสำเร็จ" });
   } catch (error) {
     if (

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
 
@@ -54,6 +55,10 @@ export async function POST(req: NextRequest) {
         sortOrder: sortOrder ?? 0,
       },
     });
+
+    revalidatePath("/");
+    revalidatePath("/portfolio");
+    revalidatePath(`/portfolio/${category.slug}`);
 
     return NextResponse.json(category, { status: 201 });
   } catch {

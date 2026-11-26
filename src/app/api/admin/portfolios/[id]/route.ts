@@ -15,7 +15,7 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await req.json();
-    const { categoryId, title, description, imageUrl, published, images } = body;
+    const { categoryId, title, description, imageUrl, published, images, sortOrder } = body;
 
     // ตรวจสอบรูปภาพ
     let imageList: string[] | undefined = undefined;
@@ -38,6 +38,9 @@ export async function PUT(
         }),
         ...(coverUrl !== undefined && { imageUrl: coverUrl }),
         ...(published !== undefined && { published }),
+        ...(sortOrder !== undefined && !Number.isNaN(Number(sortOrder)) && {
+          sortOrder: Number(sortOrder),
+        }),
       },
       include: {
         category: true,
@@ -103,11 +106,17 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    await prisma.portfolio.delete({ where: { id } });
+    const deleted = await prisma.portfolio.delete({
+      where: { id },
+      include: { category: { select: { slug: true } } },
+    });
 
     // อัปเดตแคช CDN หน้าเว็บทันที
     revalidatePath("/");
     revalidatePath("/portfolio");
+    if (deleted.category?.slug) {
+      revalidatePath(`/portfolio/${deleted.category.slug}`);
+    }
 
     return NextResponse.json({ message: "ลบผลงานสำเร็จ" });
   } catch (error) {

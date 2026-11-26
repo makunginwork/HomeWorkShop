@@ -3,7 +3,7 @@ import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
 
-// PUT /api/admin/orders/[id] — อัปเดตสถานะ, ลิงก์ไฟล์, และกำหนดส่ง
+// PUT /api/admin/orders/[id] — อัปเดตรายละเอียด สถานะ ลิงก์ไฟล์ กำหนดส่ง และข้อมูลลูกค้า
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -14,18 +14,37 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await req.json();
-    const { status, fileLink, dueDate } = body;
+    const { title, totalPrice, status, fileLink, dueDate, displayName, phone } = body;
+
+    if (totalPrice !== undefined && Number.isNaN(Number(totalPrice))) {
+      return NextResponse.json(
+        { error: "รูปแบบราคาค่าบริการไม่ถูกต้อง" },
+        { status: 400 },
+      );
+    }
 
     const updatedOrder = await prisma.order.update({
       where: { id },
       data: {
-        status,
-        fileLink,
-        // อัปเดต dueDate ด้วย — null = ล้างค่า, undefined = ไม่แตะ
+        ...(title !== undefined && title.trim() && { title: title.trim() }),
+        ...(totalPrice !== undefined && { totalPrice: Number(totalPrice) }),
+        ...(status !== undefined && { status }),
+        ...(fileLink !== undefined && { fileLink: fileLink?.trim() || null }),
         ...(dueDate !== undefined && {
           dueDate: dueDate ? new Date(dueDate) : null,
         }),
+        ...((displayName !== undefined || phone !== undefined) && {
+          customer: {
+            update: {
+              ...(displayName !== undefined && displayName.trim() && {
+                displayName: displayName.trim(),
+              }),
+              ...(phone !== undefined && { phone: phone?.trim() || null }),
+            },
+          },
+        }),
       },
+      include: { customer: true },
     });
 
     return NextResponse.json(updatedOrder, { status: 200 });

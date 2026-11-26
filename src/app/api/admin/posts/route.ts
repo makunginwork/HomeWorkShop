@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
 import type { CreatePostPayload } from "@/types";
@@ -67,6 +68,9 @@ export async function POST(req: NextRequest) {
         coverImage: coverImage?.trim() || null,
       },
     });
+
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${newPost.slug}`);
 
     return NextResponse.json(newPost, { status: 201 });
   } catch (error) {

@@ -1,26 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
 import type { UpdatePostPayload } from "@/types";
 
-// PUT /api/admin/posts/[id] — แก้ไขบทความ
-export async function PUT(
+// GET /api/admin/posts/[id] — ดึงบทความเดี่ยวพร้อม content สำหรับแก้ไข
+export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }, // Next.js 16: params เป็น Promise
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const authError = await verifyAdminToken(req);
   if (authError) return authError;
 
   try {
-    const { id } = await params; // await params ตามมาตรฐาน Next.js 15+/16
+    const { id } = await params;
+    const post = await prisma.post.findUnique({ where: { id } });
+    if (!post) {
+      return NextResponse.json({ error: "ไม่พบบทความนี้ในระบบ" }, { status: 404 });
+    }
+    return NextResponse.json(post);
+  } catch {
+    return NextResponse.json(
+      { error: "เกิดข้อผิดพลาดในการโหลดบทความ" },
+      { status: 500 },
+    );
+  }
+}
+
+// PUT /api/admin/posts/[id] — แก้ไขบทความ
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const authError = await verifyAdminToken(req);
+  if (authError) return authError;
+
+  try {
+    const { id } = await params;
     const body: UpdatePostPayload = await req.json();
     const { title, slug, content, published, coverImage } = body;
 
-    // ถ้ามีการส่ง slug ใหม่มา ให้ตรวจสอบว่าซ้ำกับบทความอื่นหรือไม่
     if (slug) {
       const existing = await prisma.post.findFirst({
-        where: { slug, NOT: { id } },
+        where: { slug: slug.trim().toLowerCase(), NOT: { id } },
       });
       if (existing) {
         return NextResponse.json(
@@ -43,6 +66,9 @@ export async function PUT(
       },
     });
 
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${updatedPost.slug}`);
+
     return NextResponse.json(updatedPost, { status: 200 });
   } catch (error) {
     if (
@@ -64,15 +90,17 @@ export async function PUT(
 // DELETE /api/admin/posts/[id] — ลบบทความ
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }, // Next.js 16: params เป็น Promise
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const authError = await verifyAdminToken(req);
   if (authError) return authError;
 
   try {
-    const { id } = await params; // await params ตามมาตรฐาน Next.js 15+/16
+    const { id } = await params;
+    const deleted = await prisma.post.delete({ where: { id } });
 
-    await prisma.post.delete({ where: { id } });
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${deleted.slug}`);
 
     return NextResponse.json({ message: "ลบบทความสำเร็จ" }, { status: 200 });
   } catch (error) {

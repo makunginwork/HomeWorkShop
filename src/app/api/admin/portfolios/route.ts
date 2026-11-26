@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { categoryId, title, description, imageUrl, published, images } = body;
+    const { categoryId, title, description, imageUrl, published, images, sortOrder } = body;
 
     if (!categoryId || !title?.trim()) {
       return NextResponse.json(
@@ -59,6 +59,7 @@ export async function POST(req: NextRequest) {
         description: description?.trim() || null,
         imageUrl: coverUrl,
         published: published ?? true,
+        sortOrder: sortOrder !== undefined && !Number.isNaN(Number(sortOrder)) ? Number(sortOrder) : 0,
         images: {
           create: imageList.map((imgUrl, idx) => ({
             imageUrl: imgUrl,

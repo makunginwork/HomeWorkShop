@@ -41,9 +41,13 @@ export type CreateOrderPayload = {
 
 // ข้อมูลที่ส่งมาจากฟอร์มอัปเดตสถานะออเดอร์ (Admin Popup)
 export type UpdateOrderPayload = {
+  title?: string;
+  totalPrice?: number;
   status: OrderStatus;
   fileLink: string;
   dueDate?: string | null;
+  displayName?: string;
+  phone?: string | null;
 };
 
 // ============================================================
