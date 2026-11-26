@@ -103,8 +103,23 @@ export default function AdminDashboard() {
   }, [showToast]);
 
   useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/orders");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!cancelled) setOrders(data);
+      } catch {
+        if (!cancelled) showToast("ไม่สามารถโหลดข้อมูลออเดอร์ได้", "error");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showToast]);
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

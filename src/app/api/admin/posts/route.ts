@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
       },
     });
     return NextResponse.json(posts);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการดึงข้อมูลบทความ" },
       { status: 500 },
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     revalidatePath(`/blog/${newPost.slug}`);
 
     return NextResponse.json(newPost, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดในการสร้างบทความ" },
       { status: 500 },

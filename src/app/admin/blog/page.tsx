@@ -42,8 +42,24 @@ export default function AdminBlogPage() {
   }, [showToast]);
 
   useEffect(() => {
-    fetchPosts();
-  }, [fetchPosts]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/posts");
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setPosts(data);
+        }
+      } catch {
+        if (!cancelled) showToast("ไม่สามารถโหลดบทความได้", "error");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showToast]);
 
   const openCreateModal = () => {
     setEditingPost(null);

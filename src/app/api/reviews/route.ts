@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
         if (customer && customer.displayName) {
           finalAuthorName = customer.displayName;
         }
-      } catch (e) {
+      } catch {
         // Ignored
       }
     }

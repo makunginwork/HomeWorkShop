@@ -33,7 +33,23 @@ export default function CustomerReviews() {
   };
 
   useEffect(() => {
-    fetchReviews();
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/reviews");
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setReviews(data);
+        }
+      } catch (err) {
+        console.error("Failed to load reviews:", err);
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {

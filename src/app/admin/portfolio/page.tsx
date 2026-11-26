@@ -81,8 +81,28 @@ export default function AdminPortfolioPage() {
   }, []);
 
   useEffect(() => {
-    fetchAll();
-  }, [fetchAll]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const [portRes, catRes, revRes] = await Promise.all([
+          fetch("/api/admin/portfolios"),
+          fetch("/api/admin/categories"),
+          fetch("/api/admin/reviews"),
+        ]);
+        if (cancelled) return;
+        if (portRes.ok) setPortfolios(await portRes.json());
+        if (catRes.ok) setCategories(await catRes.json());
+        if (revRes.ok) setReviews(await revRes.json());
+      } catch {
+        console.error("Failed to fetch admin data");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // When opening edit portfolio modal, sync images
   const openEditPortfolio = (p: PortfolioWithCategory) => {

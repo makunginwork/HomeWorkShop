@@ -110,7 +110,7 @@ function ClientOrderTrackerInner() {
 
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [searchQuery, setSearchQuery] = useState(initialCode);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(Boolean(initialCode.trim()));
   const [hasSearched, setHasSearched] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -154,11 +154,42 @@ function ClientOrderTrackerInner() {
 
   // ค้นหาอัตโนมัติถ้าเปิดผ่านลิงก์ ?code=HW-XXXX
   useEffect(() => {
-    if (initialCode.trim()) {
-      setSearchQuery(initialCode);
-      performLookup(initialCode);
-    }
-  }, [initialCode, performLookup]);
+    const trimmed = initialCode.trim();
+    if (!trimmed) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/client/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: trimmed }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        if (!res.ok) {
+          setErrorMessage(data?.error || "เกิดข้อผิดพลาดในการค้นหา");
+          setOrders([]);
+        } else if (!Array.isArray(data) || data.length === 0) {
+          setErrorMessage(
+            "ไม่พบข้อมูลออเดอร์ที่ตรงกับคำค้นหา กรุณาตรวจสอบรหัสงาน (เช่น HW-1234) หรือเบอร์โทรศัพท์"
+          );
+          setOrders([]);
+        } else {
+          setOrders(data);
+        }
+        setHasSearched(true);
+      } catch {
+        if (!cancelled) {
+          setErrorMessage("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialCode]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
