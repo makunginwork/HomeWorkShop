@@ -202,14 +202,14 @@ export default function CustomerReviews() {
                   />
                 </div>
 
-                {/* Optional LINE UID */}
+                {/* Optional Contact/Order Ref */}
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    LINE UID หรือชื่อ LINE (ไม่บังคับ)
+                    รหัสงาน หรือ ชื่อ LINE (ไม่บังคับ)
                   </label>
                   <input
                     type="text"
-                    placeholder="เช่น: U123456... หรือ @ชื่อไลน์"
+                    placeholder="เช่น: HW-1234 หรือ ชื่อไลน์"
                     value={lineUid}
                     onChange={(e) => setLineUid(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-400 outline-none"
@@ -288,8 +288,15 @@ export default function CustomerReviews() {
               <div className="space-y-3">
                 {/* Header: Stars & Verified Badge */}
                 <div className="flex items-center justify-between">
-                  <div className="flex text-amber-400 text-sm tracking-tight">
-                    {"★★★★★".slice(0, r.rating)}
+                  <div className="flex text-sm tracking-tight">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <span
+                        key={star}
+                        className={star <= r.rating ? "text-amber-400" : "text-gray-200"}
+                      >
+                        ★
+                      </span>
+                    ))}
                   </div>
                   <span className="text-[11px] bg-green-50 text-green-700 font-medium px-2 py-0.5 rounded-full border border-green-200 flex items-center gap-1">
                     <span>✓</span>

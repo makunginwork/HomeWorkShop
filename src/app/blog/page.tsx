@@ -1,17 +1,17 @@
 import Link from "next/link";
 import prisma from "@/lib/db";
 import type { Metadata } from "next";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 // ISR: แคชหน้าบทความบน Edge CDN
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Blog | James Workspace",
-  description: "บทความและความรู้จาก James Workspace",
+  title: "บทความ & เทคนิค",
+  description: "บทความ ความรู้ และเทคนิคการทำงานเอกสาร Excel, SPSS และวิชาการจาก James Workspace",
 };
 
-// Server Component — ดึงข้อมูลตรงจาก Database ไม่ต้องผ่าน API
-// Next.js จะ cache ผลลัพธ์นี้โดยอัตโนมัติ
 async function getPublishedPosts() {
   return prisma.post.findMany({
     where: { published: true },
@@ -22,7 +22,6 @@ async function getPublishedPosts() {
       slug: true,
       coverImage: true,
       createdAt: true,
-      // ไม่ดึง content — ประหยัด memory และเร็วขึ้น
       content: false,
       published: false,
       updatedAt: false,
@@ -39,35 +38,37 @@ export default async function BlogPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white flex flex-col">
+      <Navbar />
+
       {/* Header */}
-      <section className="bg-gradient-to-br from-blue-50 to-indigo-50 py-16 px-6">
+      <section className="bg-gradient-to-br from-blue-50 to-indigo-50 py-14 px-6">
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <h1 className="text-4xl font-bold text-gray-900">
-            Blog &amp; <span className="text-blue-600">บทความ</span>
+            บทความ &amp; <span className="text-blue-600">เทคนิค</span>
           </h1>
-          <p className="text-lg text-gray-600">
-            ความรู้ เทคนิค และประสบการณ์จากการพัฒนาซอฟต์แวร์
+          <p className="text-base sm:text-lg text-gray-600">
+            สาระความรู้ เทคนิคการจัดหน้า Word, สูตร Excel, และการวิเคราะห์ข้อมูล SPSS
           </p>
-          <Link
-            href="/"
-            className="inline-block text-sm text-blue-600 hover:underline"
-          >
-            ← กลับหน้าหลัก
-          </Link>
         </div>
       </section>
 
       {/* Posts Grid */}
-      <section className="py-16 px-6">
+      <section className="py-16 px-6 flex-1">
         <div className="max-w-4xl mx-auto">
           {posts.length === 0 ? (
-            <div className="text-center py-20">
+            <div className="text-center py-20 bg-gray-50 rounded-3xl border border-gray-100 max-w-lg mx-auto p-8">
               <p className="text-4xl mb-4">📝</p>
-              <p className="text-gray-500 text-lg">ยังไม่มีบทความในขณะนี้</p>
+              <p className="text-gray-700 font-semibold text-lg">ยังไม่มีบทความในขณะนี้</p>
               <p className="text-gray-400 text-sm mt-2">
-                กลับมาใหม่เร็วๆ นี้นะครับ!
+                แอดมินกำลังเตรียมบทความและเทคนิคดีๆ กลับมาอ่านเร็วๆ นี้นะครับ!
               </p>
+              <Link
+                href="/portfolio"
+                className="mt-5 inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-full text-sm transition"
+              >
+                📂 ดูตัวอย่างผลงานของเรา
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -77,7 +78,6 @@ export default async function BlogPage() {
                   href={`/blog/${post.slug}`}
                   className="group block bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition overflow-hidden"
                 >
-                  {/* Cover Image */}
                   {post.coverImage ? (
                     <div className="aspect-video overflow-hidden bg-gray-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,7 +93,6 @@ export default async function BlogPage() {
                     </div>
                   )}
 
-                  {/* Content */}
                   <div className="p-6">
                     <h2 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition line-clamp-2">
                       {post.title}
@@ -113,12 +112,7 @@ export default async function BlogPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8 text-center text-gray-400 text-sm">
-        <p>
-          © {new Date().getFullYear()} James Workspace. All rights reserved.
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

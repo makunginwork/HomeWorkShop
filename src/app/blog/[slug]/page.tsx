@@ -2,17 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 import type { Metadata } from "next";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 // ISR: แคชหน้ารายละเอียดบทความบน Edge CDN
 export const revalidate = 3600;
 
-// ============================================================
-// generateMetadata — SEO แบบ Dynamic ต่อบทความ
-// ============================================================
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>; // Next.js 16: params เป็น Promise
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await prisma.post.findUnique({
@@ -21,11 +20,11 @@ export async function generateMetadata({
   });
 
   if (!post) {
-    return { title: "ไม่พบบทความ | James Workspace" };
+    return { title: "ไม่พบบทความ" };
   }
 
   return {
-    title: `${post.title} | James Workspace`,
+    title: post.title,
     description: post.content.slice(0, 160).replace(/\n/g, " "),
     openGraph: {
       title: post.title,
@@ -34,28 +33,25 @@ export async function generateMetadata({
   };
 }
 
-// ============================================================
-// Page Component
-// ============================================================
 export default async function BlogPostPage({
   params,
 }: {
-  params: Promise<{ slug: string }>; // Next.js 16: params เป็น Promise
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params; // await params ตามมาตรฐาน Next.js 15+/16
+  const { slug } = await params;
 
   const post = await prisma.post.findUnique({
     where: { slug, published: true },
   });
 
-  // ถ้าไม่พบบทความหรือยังไม่ได้ publish → แสดงหน้า 404
   if (!post) {
     notFound();
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Cover Image */}
+    <div className="min-h-screen bg-white flex flex-col">
+      <Navbar />
+
       {post.coverImage && (
         <div className="w-full max-h-96 overflow-hidden bg-gray-100">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,9 +63,7 @@ export default async function BlogPostPage({
         </div>
       )}
 
-      {/* Article Content */}
-      <article className="max-w-3xl mx-auto px-6 py-12">
-        {/* Back Link */}
+      <article className="max-w-3xl mx-auto px-6 py-12 flex-1 w-full">
         <Link
           href="/blog"
           className="inline-flex items-center gap-2 text-sm text-blue-600 hover:underline mb-8"
@@ -77,12 +71,10 @@ export default async function BlogPostPage({
           ← กลับไปหน้ารายการบทความ
         </Link>
 
-        {/* Title */}
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4">
           {post.title}
         </h1>
 
-        {/* Meta */}
         <p className="text-sm text-gray-400 mb-8">
           เผยแพร่เมื่อ{" "}
           {new Date(post.createdAt).toLocaleDateString("th-TH", {
@@ -90,7 +82,7 @@ export default async function BlogPostPage({
             month: "long",
             day: "numeric",
           })}
-          {post.updatedAt !== post.createdAt && (
+          {post.updatedAt.getTime() !== post.createdAt.getTime() && (
             <span>
               {" "}
               · แก้ไขล่าสุด{" "}
@@ -103,23 +95,32 @@ export default async function BlogPostPage({
           )}
         </p>
 
-        {/* Divider */}
         <hr className="border-gray-100 mb-8" />
 
-        {/* Content — แสดงเป็น plain text พร้อม whitespace-pre-wrap */}
         <div className="prose prose-gray max-w-none">
           <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-base">
             {post.content}
           </p>
         </div>
+
+        {/* Bottom CTA */}
+        <div className="mt-12 bg-blue-50/70 border border-blue-100 rounded-2xl p-6 text-center space-y-3">
+          <p className="font-bold text-gray-800 text-base">
+            ต้องการผู้ช่วยทำงานเอกสาร Excel, Word หรือ SPSS?
+          </p>
+          <p className="text-xs text-gray-500">
+            ปรึกษาและประเมินราคาฟรีผ่าน LINE OA ตอบไว ส่งงานตรงเวลาครับ
+          </p>
+          <Link
+            href="/contact"
+            className="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-6 py-2.5 rounded-full transition shadow-sm"
+          >
+            💬 ทักแชทสอบถามเลย
+          </Link>
+        </div>
       </article>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8 text-center text-gray-400 text-sm">
-        <p>
-          © {new Date().getFullYear()} James Workspace. All rights reserved.
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

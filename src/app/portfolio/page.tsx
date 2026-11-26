@@ -1,14 +1,16 @@
 import Link from "next/link";
 import prisma from "@/lib/db";
 import type { Metadata } from "next";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 // ISR: แคชหน้าเว็บล่วงหน้าบน Edge CDN โหลดไว ไม่ต้องรอ Cold Start
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "ผลงานของเรา | James Workspace",
+  title: "ผลงานของเรา",
   description:
-    "รวมตัวอย่างผลงานทุกประเภท — Word, Excel, PDF, เว็บไซต์, Canva และอื่นๆ",
+    "รวมตัวอย่างผลงานทุกประเภท — Word, Excel, PDF, สถิติ SPSS, สไลด์ Canva และอื่นๆ",
 };
 
 async function getCategoriesWithPortfolios() {
@@ -19,14 +21,16 @@ async function getCategoriesWithPortfolios() {
       portfolios: {
         where: { published: true },
         take: 1,
-        orderBy: { sortOrder: "asc" },
-        select: { imageUrl: true },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+        select: {
+          imageUrl: true,
+          images: { take: 1, orderBy: { sortOrder: "asc" }, select: { imageUrl: true } },
+        },
       },
     },
   });
 }
 
-// Helper ให้ป้าย format ตาม category slug
 function getCategoryFormatBadge(slug: string) {
   switch (slug) {
     case "excel-models":
@@ -61,9 +65,11 @@ export default async function PortfolioPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white flex flex-col">
+      <Navbar />
+
       {/* Header */}
-      <section className="bg-gradient-to-br from-blue-50 via-indigo-50/50 to-purple-50 py-16 px-6">
+      <section className="bg-gradient-to-br from-blue-50 via-indigo-50/50 to-purple-50 py-14 px-6">
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 bg-blue-100/80 text-blue-800 text-xs font-semibold px-4 py-1.5 rounded-full">
             <span>✨</span>
@@ -73,21 +79,13 @@ export default async function PortfolioPage() {
             ผลงาน<span className="text-blue-600">ของเรา</span>
           </h1>
           <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto">
-            รวมตัวอย่างผลงานส่งมอบจริง ครอบคลุมทั้งไฟล์ Excel ผูกสูตร, รายงาน Word, สไลด์ Canva, สถิติ SPSS และแบบฝึกหัด
+            เลือกดูตัวอย่างงานแยกตามหมวดวิชาและโปรแกรมที่ใช้ — Excel ผูกสูตร, รายงาน Word, สไลด์ Canva, สถิติ SPSS และแบบฝึกหัด
           </p>
-          <div className="pt-2">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium hover:underline"
-            >
-              ← กลับหน้าหลัก
-            </Link>
-          </div>
         </div>
       </section>
 
       {/* Software & Tool Quick Navigation Bar */}
-      <section className="bg-white border-b border-gray-100 sticky top-0 z-30 shadow-xs py-3.5 px-6">
+      <section className="bg-white border-b border-gray-100 py-3.5 px-6">
         <div className="max-w-5xl mx-auto flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-1 text-xs">
           <span className="text-gray-400 font-medium whitespace-nowrap pr-1">
             เลือกดูตามโปรแกรม:
@@ -131,33 +129,44 @@ export default async function PortfolioPage() {
       </section>
 
       {/* Category Grid */}
-      <section className="py-14 px-6">
+      <section className="py-14 px-6 flex-1">
         <div className="max-w-5xl mx-auto">
           {categories.length === 0 ? (
-            <div className="text-center py-20">
+            <div className="text-center py-20 bg-gray-50 rounded-3xl border border-gray-100 max-w-lg mx-auto p-8">
               <p className="text-4xl mb-4">📂</p>
-              <p className="text-gray-500 text-lg">ยังไม่มีผลงานในขณะนี้</p>
+              <p className="text-gray-700 font-semibold text-lg">ยังไม่มีหมวดหมู่ผลงานในขณะนี้</p>
               <p className="text-gray-400 text-sm mt-2">
-                กลับมาใหม่เร็วๆ นี้นะครับ!
+                คุณสามารถติดต่อสอบถามหรือส่งโจทย์งานได้โดยตรงทาง LINE
               </p>
+              <Link
+                href="/contact"
+                className="mt-5 inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-full text-sm transition"
+              >
+                💬 ติดต่อสอบถามงาน
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
               {categories.map((cat) => {
                 const badge = getCategoryFormatBadge(cat.slug);
+                const coverImg =
+                  cat.portfolios[0]?.imageUrl ||
+                  cat.portfolios[0]?.images?.[0]?.imageUrl ||
+                  null;
+
                 return (
                   <Link
                     key={cat.id}
                     href={`/portfolio/${cat.slug}`}
-                    className="group block bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col"
+                    className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col"
                   >
-                    {/* Preview Image with Step Overlay */}
+                    {/* Preview Image */}
                     <div className="relative aspect-[16/10] overflow-hidden bg-gray-950">
-                      {cat.portfolios[0]?.imageUrl ? (
+                      {coverImg ? (
                         <>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={cat.portfolios[0].imageUrl}
+                            src={coverImg}
                             alt={cat.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                           />
@@ -165,11 +174,13 @@ export default async function PortfolioPage() {
                         </>
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-                          <span className="text-5xl">{cat.icon || "📁"}</span>
+                          <span className="text-5xl group-hover:scale-110 transition duration-300">
+                            {cat.icon || "📁"}
+                          </span>
                         </div>
                       )}
 
-                      {/* Top Format Badge */}
+                      {/* Top Category Badge */}
                       <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-gray-800 text-[11px] px-2.5 py-1 rounded-full font-semibold shadow-sm flex items-center gap-1.5">
                         <span>{cat.icon || "📁"}</span>
                         <span>{cat.name}</span>
@@ -210,12 +221,7 @@ export default async function PortfolioPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8 text-center text-gray-400 text-sm">
-        <p>
-          © {new Date().getFullYear()} James Workspace. All rights reserved.
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }
