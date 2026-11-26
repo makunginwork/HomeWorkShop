@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
+import AdminNav from "@/components/AdminNav";
 import {
   PortfolioWithCategory,
   CategoryWithCount,
@@ -51,6 +51,12 @@ export default function AdminPortfolioPage() {
   // Modal error & saving state
   const [modalError, setModalError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const showToast = useCallback((text: string, type: "success" | "error" = "success") => {
+    setToast({ text, type });
+    setTimeout(() => setToast(null), 3500);
+  }, []);
 
   const isPortfolioModalOpen = isCreatingPortfolio || editingPortfolio !== null;
 
@@ -216,6 +222,18 @@ export default function AdminPortfolioPage() {
     });
   };
 
+  const moveImageOrder = (index: number, direction: -1 | 1) => {
+    setPortfolioImages((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const temp = copy[index];
+      copy[index] = copy[target];
+      copy[target] = temp;
+      return copy;
+    });
+  };
+
   // ============================================================
   // Portfolio CRUD
   // ============================================================
@@ -224,6 +242,7 @@ export default function AdminPortfolioPage() {
     setModalError("");
     setIsSaving(true);
     const fd = new FormData(e.currentTarget);
+    const sortVal = fd.get("sortOrder") as string;
     const payload = {
       categoryId: fd.get("categoryId") as string,
       title: fd.get("title") as string,
@@ -231,6 +250,7 @@ export default function AdminPortfolioPage() {
       imageUrl: portfolioImages.length > 0 ? portfolioImages[0] : undefined,
       images: portfolioImages,
       published: fd.get("published") === "true",
+      sortOrder: sortVal ? Number(sortVal) : 0,
     };
 
     try {
@@ -245,6 +265,7 @@ export default function AdminPortfolioPage() {
       }
       closeModal();
       await fetchAll();
+      showToast("เพิ่มผลงานใหม่เรียบร้อยแล้ว");
     } catch {
       setModalError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
     } finally {
@@ -258,6 +279,7 @@ export default function AdminPortfolioPage() {
     setModalError("");
     setIsSaving(true);
     const fd = new FormData(e.currentTarget);
+    const sortVal = fd.get("sortOrder") as string;
     const payload = {
       categoryId: fd.get("categoryId") as string,
       title: fd.get("title") as string,
@@ -265,6 +287,7 @@ export default function AdminPortfolioPage() {
       imageUrl: portfolioImages.length > 0 ? portfolioImages[0] : null,
       images: portfolioImages,
       published: fd.get("published") === "true",
+      sortOrder: sortVal ? Number(sortVal) : 0,
     };
 
     try {
@@ -279,10 +302,29 @@ export default function AdminPortfolioPage() {
       }
       closeModal();
       await fetchAll();
+      showToast("บันทึกการแก้ไขผลงานเรียบร้อย");
     } catch {
       setModalError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleTogglePortfolioPublished = async (p: PortfolioWithCategory) => {
+    try {
+      const res = await fetch(`/api/admin/portfolios/${p.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ published: !p.published }),
+      });
+      if (res.ok) {
+        await fetchAll();
+        showToast(p.published ? "ซ่อนผลงานแล้ว" : "เผยแพร่ผลงานขึ้นหน้าเว็บแล้ว");
+      } else {
+        showToast("เปลี่ยนสถานะผลงานไม่สำเร็จ", "error");
+      }
+    } catch {
+      showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ", "error");
     }
   };
 
@@ -292,13 +334,14 @@ export default function AdminPortfolioPage() {
         method: "DELETE",
       });
       if (!res.ok) {
-        alert((await res.json()).error || "ลบไม่สำเร็จ");
+        showToast((await res.json()).error || "ลบไม่สำเร็จ", "error");
         return;
       }
       setDeletingPortfolioId(null);
       await fetchAll();
+      showToast("ลบผลงานเรียบร้อย");
     } catch {
-      alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+      showToast("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้", "error");
     }
   };
 
@@ -372,13 +415,14 @@ export default function AdminPortfolioPage() {
         method: "DELETE",
       });
       if (!res.ok) {
-        alert((await res.json()).error || "ลบไม่สำเร็จ");
+        showToast((await res.json()).error || "ลบไม่สำเร็จ", "error");
         return;
       }
       setDeletingCategoryId(null);
       await fetchAll();
+      showToast("ลบหมวดหมู่เรียบร้อย");
     } catch {
-      alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+      showToast("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้", "error");
     }
   };
 
@@ -394,11 +438,12 @@ export default function AdminPortfolioPage() {
       });
       if (res.ok) {
         await fetchAll();
+        showToast(review.visible ? "ซ่อนรีวิวแล้ว" : "เปิดแสดงรีวิวแล้ว");
       } else {
-        alert("ไม่สามารถเปลี่ยนสถานะรีวิวได้");
+        showToast("ไม่สามารถเปลี่ยนสถานะรีวิวได้", "error");
       }
     } catch {
-      alert("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
+      showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ", "error");
     }
   };
 
@@ -410,11 +455,12 @@ export default function AdminPortfolioPage() {
       if (res.ok) {
         setDeletingReviewId(null);
         await fetchAll();
+        showToast("ลบรีวิวเรียบร้อย");
       } else {
-        alert("ไม่สามารถลบรีวิวได้");
+        showToast("ไม่สามารถลบรีวิวได้", "error");
       }
     } catch {
-      alert("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
+      showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ", "error");
     }
   };
 
@@ -434,8 +480,23 @@ export default function AdminPortfolioPage() {
   // Render
   // ============================================================
   return (
-    <div className="min-h-screen bg-gray-50/60 p-4 sm:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50/60">
+      <AdminNav />
+
+      {toast && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 px-5 py-3.5 rounded-2xl shadow-xl text-xs sm:text-sm font-medium animate-scale-up border ${
+            toast.type === "error"
+              ? "bg-red-600 text-white border-red-700"
+              : "bg-gray-900 text-white border-gray-800"
+          }`}
+        >
+          {toast.type === "error" ? "⚠️ " : "✓ "}
+          {toast.text}
+        </div>
+      )}
+
+      <div className="p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
           <div>
@@ -448,12 +509,6 @@ export default function AdminPortfolioPage() {
             </p>
           </div>
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Link
-              href="/admin/dashboard"
-              className="text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-4 py-2.5 rounded-xl text-sm font-medium transition"
-            >
-              ← แดชบอร์ด
-            </Link>
             <button
               onClick={
                 activeTab === "categories"
@@ -651,15 +706,18 @@ export default function AdminPortfolioPage() {
                             </span>
                           </td>
                           <td className="px-5 py-3.5">
-                            <span
-                              className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePortfolioPublished(p)}
+                              title="คลิกเพื่อสลับสถานะเผยแพร่/ซ่อนทันที"
+                              className={`px-2.5 py-1 rounded-full text-xs font-semibold transition ${
                                 p.published
-                                  ? "bg-green-50 text-green-700 border border-green-200"
-                                  : "bg-gray-100 text-gray-500"
+                                  ? "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
+                                  : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                               }`}
                             >
                               {p.published ? "✓ เผยแพร่" : "ซ่อน"}
-                            </span>
+                            </button>
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex items-center justify-center gap-2">
@@ -972,7 +1030,29 @@ export default function AdminPortfolioPage() {
                                 หน้าปก
                               </span>
                             )}
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-1 p-1">
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-1.5 p-1">
+                              <div className="flex items-center gap-1">
+                                {idx > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => moveImageOrder(idx, -1)}
+                                    title="เลื่อนไปซ้าย"
+                                    className="text-[10px] bg-white/90 text-gray-800 px-1.5 py-0.5 rounded font-bold shadow"
+                                  >
+                                    ←
+                                  </button>
+                                )}
+                                {idx < portfolioImages.length - 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => moveImageOrder(idx, 1)}
+                                    title="เลื่อนไปขวา"
+                                    className="text-[10px] bg-white/90 text-gray-800 px-1.5 py-0.5 rounded font-bold shadow"
+                                  >
+                                    →
+                                  </button>
+                                )}
+                              </div>
                               {idx !== 0 && (
                                 <button
                                   type="button"
@@ -1001,25 +1081,38 @@ export default function AdminPortfolioPage() {
                   </p>
                 </div>
 
-                {/* สถานะเผยแพร่ */}
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-                    สถานะการแสดงผล
-                  </label>
-                  <select
-                    name="published"
-                    defaultValue={
-                      editingPortfolio
-                        ? editingPortfolio.published
-                          ? "true"
-                          : "false"
-                        : "true"
-                    }
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none"
-                  >
-                    <option value="true">✓ เผยแพร่ทันที (แสดงบนเว็บ)</option>
-                    <option value="false">ซ่อนไว้ก่อน (แบบร่าง)</option>
-                  </select>
+                {/* สถานะเผยแพร่ & ลำดับ */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                      สถานะการแสดงผล
+                    </label>
+                    <select
+                      name="published"
+                      defaultValue={
+                        editingPortfolio
+                          ? editingPortfolio.published
+                            ? "true"
+                            : "false"
+                          : "true"
+                      }
+                      className="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none"
+                    >
+                      <option value="true">✓ เผยแพร่ทันที</option>
+                      <option value="false">ซ่อนไว้ก่อน (แบบร่าง)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                      ลำดับ (เลขน้อยขึ้นก่อน)
+                    </label>
+                    <input
+                      name="sortOrder"
+                      type="number"
+                      defaultValue={editingPortfolio?.sortOrder ?? 0}
+                      className="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none"
+                    />
+                  </div>
                 </div>
 
                 {modalError && (
