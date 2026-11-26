@@ -1,12 +1,42 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 
+function sanitizeOrderForClient<
+  T extends {
+    id: string;
+    orderCode: string | null;
+    title: string;
+    totalPrice: unknown;
+    status: string;
+    startDate: Date;
+    dueDate: Date | null;
+    fileLink: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    customer?: { displayName: string };
+  }
+>(order: T) {
+  return {
+    id: order.id,
+    orderCode: order.orderCode,
+    title: order.title,
+    totalPrice: Number(order.totalPrice),
+    status: order.status,
+    startDate: order.startDate,
+    dueDate: order.dueDate,
+    // ส่งลิงก์ไฟล์ให้ลูกค้าเฉพาะเมื่องานสถานะ "ส่งมอบแล้ว" เท่านั้น
+    fileLink: order.status === "DELIVERED" ? order.fileLink : null,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    customer: order.customer ? { displayName: order.customer.displayName } : undefined,
+  };
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const query = String(body.query || body.lineUid || body.orderCode || body.search || "").trim();
 
-    // ตรวจสอบว่ามีการส่งคำค้นหามาหรือไม่
     if (!query) {
       return NextResponse.json(
         { error: "กรุณาระบุ รหัสออเดอร์ (เช่น HW-2401) หรือ เบอร์โทรศัพท์" },
@@ -17,12 +47,12 @@ export async function POST(req: Request) {
     const sanitized = query.slice(0, 100);
     const upperCode = sanitized.toUpperCase();
 
-    // 1. ค้นหาโดยตรงจาก Order Code (เช่น HW-2401 หรือตัวเลข 2401)
+    // 1. ค้นหาโดยตรงจาก Order Code (เช่น HW-2401 หรือเลข 4 หลัก 2401)
     const matchedByCode = await prisma.order.findFirst({
       where: {
         OR: [
           { orderCode: upperCode },
-          { orderCode: `HW-${upperCode}` },
+          ...( /^\d{4}$/.test(upperCode) ? [{ orderCode: `HW-${upperCode}` }] : [] ),
           { id: sanitized },
         ],
       },
@@ -34,16 +64,18 @@ export async function POST(req: Request) {
     });
 
     if (matchedByCode) {
-      return NextResponse.json([matchedByCode], { status: 200 });
+      return NextResponse.json([sanitizeOrderForClient(matchedByCode)], { status: 200 });
     }
 
-    // 2. ค้นหาจากข้อมูลลูกค้า (เบอร์โทรศัพท์, LINE UID หรือชื่อลูกค้า)
-    const customer = await prisma.customer.findFirst({
+    // 2. ค้นหาจากเบอร์โทรศัพท์หรือ LINE UID (ไม่ค้นจากชื่อเล่น เพื่อป้องกันการเดาชื่อดูงานคนอื่น)
+    const normalizedPhone = sanitized.replace(/[-\s]/g, "");
+    const customers = await prisma.customer.findMany({
       where: {
         OR: [
-          { phone: sanitized },
+          ...(normalizedPhone.length >= 9
+            ? [{ phone: sanitized }, { phone: normalizedPhone }]
+            : []),
           { lineUid: sanitized },
-          { displayName: { equals: sanitized, mode: "insensitive" } },
         ],
       },
       include: {
@@ -58,11 +90,8 @@ export async function POST(req: Request) {
       },
     });
 
-    if (!customer || customer.orders.length === 0) {
-      return NextResponse.json([], { status: 200 });
-    }
-
-    return NextResponse.json(customer.orders, { status: 200 });
+    const orders = customers.flatMap((c) => c.orders).map(sanitizeOrderForClient);
+    return NextResponse.json(orders, { status: 200 });
   } catch (error) {
     console.error("Client orders error:", error);
     return NextResponse.json(
