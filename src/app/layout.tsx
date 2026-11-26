@@ -11,8 +11,12 @@ const prompt = Prompt({
 
 // ตั้งค่า SEO และชื่อแท็บเบราว์เซอร์
 export const metadata: Metadata = {
-  title: "My Portfolio & Services",
-  description: "แฟ้มสะสมผลงานและระบบจัดการคิวงาน",
+  title: {
+    default: "James Workspace | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร",
+    template: "%s | James Workspace",
+  },
+  description:
+    "รับทำการบ้าน รายงานวิชาการ Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS และสไลด์ Canva ส่งตรงเวลา ปลอดภัย เป็นความลับ 100%",
 };
 
 export default function RootLayout({
@@ -23,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body
-        className={`${prompt.variable} font-sans antialiased bg-gray-50 text-gray-900 min-h-screen`}
+        className={`${prompt.variable} font-sans antialiased bg-gray-50 text-gray-900 min-h-screen flex flex-col`}
       >
         {children}
       </body>
