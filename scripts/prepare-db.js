@@ -1,22 +1,16 @@
 const { execSync } = require('child_process');
 const { PrismaClient } = require('@prisma/client');
+const loadLocalEnv = require('./_load-env');
 
-const fallbackDbUrl =
-  'postgresql://neondb_owner:npg_1hcZf4ptaTYL@ep-frosty-fire-ayfgc4d4-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+loadLocalEnv();
 
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = fallbackDbUrl;
-}
-if (!process.env.ADMIN_PASSWORD) {
-  process.env.ADMIN_PASSWORD = '12345678';
-}
-if (!process.env.JWT_SECRET) {
-  process.env.JWT_SECRET = 'supersecretjwtkey_homework_shop_2026_secured';
-}
-
-const masked = process.env.DATABASE_URL.replace(/:[^:@]+@/, ':****@');
 console.log('=== PREPARE DATABASE ===');
-console.log('Using DB URL:', masked);
+if (process.env.DATABASE_URL) {
+  const masked = process.env.DATABASE_URL.replace(/:[^:@]+@/, ':****@');
+  console.log('Using DB URL:', masked);
+} else {
+  console.warn('⚠️ DATABASE_URL is not set. Skipping database schema sync (Prisma Client will still be generated).');
+}
 
 try {
   console.log('1. Generating Prisma client...');
@@ -46,9 +40,12 @@ async function wakeDatabase(prisma) {
 }
 
 async function prepare() {
-  const prisma = new PrismaClient({
-    datasourceUrl: process.env.DATABASE_URL || fallbackDbUrl,
-  });
+  if (!process.env.DATABASE_URL) {
+    console.log('=== DATABASE PREPARE SKIPPED (NO DATABASE_URL) ===');
+    return;
+  }
+
+  const prisma = new PrismaClient();
 
   try {
     const awake = await wakeDatabase(prisma);

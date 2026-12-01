@@ -1,11 +1,12 @@
 const { PrismaClient } = require('@prisma/client');
+require('./_load-env')();
 
-const fallbackDbUrl =
-  'postgresql://neondb_owner:npg_1hcZf4ptaTYL@ep-frosty-fire-ayfgc4d4-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+if (!process.env.DATABASE_URL) {
+  console.error('❌ Missing DATABASE_URL in environment or .env');
+  process.exit(1);
+}
 
-const prisma = new PrismaClient({
-  datasourceUrl: process.env.DATABASE_URL || fallbackDbUrl,
-});
+const prisma = new PrismaClient();
 
 async function main() {
   const pCount = await prisma.portfolio.count();

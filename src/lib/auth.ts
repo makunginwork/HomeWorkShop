@@ -1,8 +1,6 @@
 import { jwtVerify } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 
-const DEFAULT_JWT_SECRET = "supersecretjwtkey_homework_shop_2026_secured";
-
 /**
  * ตรวจสอบ JWT Token จาก HttpOnly Cookie ที่แนบมากับ Request
  * - คืนค่า null  → Token ถูกต้อง (ผ่านการตรวจสอบ)
@@ -20,8 +18,15 @@ export async function verifyAdminToken(
     );
   }
 
+  const secretKey = process.env.JWT_SECRET;
+  if (!secretKey) {
+    return NextResponse.json(
+      { error: "Server configuration error" },
+      { status: 500 },
+    );
+  }
+
   try {
-    const secretKey = process.env.JWT_SECRET || DEFAULT_JWT_SECRET;
     const secret = new TextEncoder().encode(secretKey);
     await jwtVerify(token, secret);
     return null; // null = ผ่านการตรวจสอบแล้ว

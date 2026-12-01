@@ -2,9 +2,6 @@ import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
 import crypto from "crypto";
 
-const DEFAULT_ADMIN_PASSWORD = "12345678";
-const DEFAULT_JWT_SECRET = "supersecretjwtkey_homework_shop_2026_secured";
-
 // In-memory rate limiting for brute-force protection
 interface AttemptRecord {
   count: number;
@@ -65,11 +62,18 @@ export async function POST(req: Request) {
   }
 
   try {
+    const rawAdminPassword = process.env.ADMIN_PASSWORD;
+    const secretKey = process.env.JWT_SECRET;
+    if (!rawAdminPassword || !secretKey) {
+      return NextResponse.json(
+        { error: "Server configuration error: missing auth environment variables" },
+        { status: 500 },
+      );
+    }
+
     const { password } = await req.json();
 
-    const expectedPassword = (
-      process.env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD
-    )
+    const expectedPassword = rawAdminPassword
       .trim()
       .replace(/^["']|["']$/g, "");
 
@@ -91,7 +95,6 @@ export async function POST(req: Request) {
     resetAttempts(ip);
 
     // 3. สร้าง JWT Token เข้ารหัสด้วย HS256
-    const secretKey = process.env.JWT_SECRET || DEFAULT_JWT_SECRET;
     const secret = new TextEncoder().encode(secretKey);
     const alg = "HS256";
 

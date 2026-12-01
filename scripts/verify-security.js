@@ -1,3 +1,5 @@
+require("./_load-env")();
+
 async function runTests() {
   const baseUrl = "http://localhost:3099";
   let passed = 0;
@@ -88,19 +90,15 @@ async function runTests() {
   // 6. Auth Login: Correct Password
   let adminCookie = "";
   try {
-    let actualRes = await fetch(`${baseUrl}/api/auth/login`, {
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminPassword) {
+      throw new Error("Missing ADMIN_PASSWORD in environment or .env");
+    }
+    const actualRes = await fetch(`${baseUrl}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: "JamesWorkspaceSuperSecretKeyForTokenGeneration999" }),
+      body: JSON.stringify({ password: adminPassword }),
     });
-
-    if (!actualRes.ok) {
-      actualRes = await fetch(`${baseUrl}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: "12345678" }),
-      });
-    }
 
     assert(actualRes.ok, "POST /api/auth/login with correct password returns 200 OK");
     const rawCookie = actualRes.headers.get("set-cookie");

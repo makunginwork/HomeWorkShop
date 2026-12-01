@@ -1,24 +1,10 @@
 import type { NextConfig } from "next";
 
-// Fallback environment variables on server runtime only
-const defaultDbUrl =
-  "postgresql://neondb_owner:npg_1hcZf4ptaTYL@ep-frosty-fire-ayfgc4d4-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
-
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = defaultDbUrl;
-}
-if (!process.env.ADMIN_PASSWORD) {
-  process.env.ADMIN_PASSWORD = "12345678";
-}
-if (!process.env.JWT_SECRET) {
-  process.env.JWT_SECRET = "supersecretjwtkey_homework_shop_2026_secured";
-}
-
 const nextConfig: NextConfig = {
   // CRITICAL SECURITY FIX:
   // DO NOT define 'env' with DATABASE_URL, ADMIN_PASSWORD, or JWT_SECRET.
   // Next.js 'env' config automatically inlines values into client-side browser bundles!
-  // Keeping them strictly in Node.js server runtime prevents secret leakage.
+  // Configure those secrets in local .env (gitignored) or Vercel Environment Variables.
   async headers() {
     return [
       {
