@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ShieldCheckIcon } from "@/components/Icons";
 
 export default function AdminLogin() {
   const [password, setPassword] = useState("");
@@ -37,16 +38,23 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/40 flex flex-col items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-3xl shadow-lg w-full max-w-sm border border-gray-100 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto">
-            🔐
+    <div className="min-h-screen relative overflow-hidden bg-slate-950 flex flex-col items-center justify-center p-4">
+      <div className="absolute inset-0 bg-grid-white pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[300px] bg-blue-600/20 blur-3xl rounded-full pointer-events-none" />
+
+      <div className="relative bg-white p-8 rounded-3xl shadow-2xl w-full max-w-sm border border-slate-200/80 space-y-6 animate-scale-up">
+        <div className="text-center space-y-2.5">
+          <div className="w-14 h-14 bg-gradient-to-br from-slate-900 to-blue-700 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-blue-900/20">
+            <ShieldCheckIcon className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Admin Workspace</h1>
-          <p className="text-xs text-gray-500">
-            กรุณาใส่รหัสผ่านผู้ดูแลระบบเพื่อจัดการร้าน
-          </p>
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              Admin Studio
+            </h1>
+            <p className="text-xs text-slate-500 mt-1">
+              เข้าสู่ระบบจัดการร้าน James Workspace
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
@@ -54,40 +62,41 @@ export default function AdminLogin() {
             <input
               type={showPassword ? "text" : "password"}
               required
+              autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="รหัสผ่านผู้ดูแลระบบ"
-              className="w-full border border-gray-200 rounded-xl py-3 pl-4 pr-11 text-sm text-center focus:ring-2 focus:ring-blue-500 outline-none transition"
+              placeholder="กรอกรหัสผ่านผู้ดูแลระบบ"
+              className="w-full bg-slate-50 border border-slate-200 focus:bg-white rounded-xl py-3.5 pl-4 pr-14 text-sm text-center focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 outline-none transition"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
               aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-sm"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-semibold px-1.5 py-1 rounded cursor-pointer"
             >
-              {showPassword ? "🙈" : "👁️"}
+              {showPassword ? "ซ่อน" : "ดู"}
             </button>
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl p-3 text-center">
-              ⚠️ {error}
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl p-3 text-center">
+              {error}
             </div>
           )}
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition shadow-sm"
+            className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl transition shadow-sm cursor-pointer"
           >
-            {isLoading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบ"}
+            {isLoading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบผู้ดูแล"}
           </button>
         </form>
 
-        <div className="pt-2 border-t border-gray-100 text-center">
+        <div className="pt-3 border-t border-slate-100 text-center">
           <Link
             href="/"
-            className="text-xs text-gray-500 hover:text-blue-600 transition font-medium"
+            className="text-xs text-slate-500 hover:text-blue-600 transition font-semibold"
           >
             ← กลับสู่หน้าหลักเว็บไซต์
           </Link>
