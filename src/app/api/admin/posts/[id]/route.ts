@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
+import { isSafeImageUrl, normalizeSlug } from "@/lib/validation";
 import type { UpdatePostPayload } from "@/types";
 
 // GET /api/admin/posts/[id] — ดึงบทความเดี่ยวพร้อม content สำหรับแก้ไข
@@ -41,23 +42,43 @@ export async function PUT(
     const body: UpdatePostPayload = await req.json();
     const { title, slug, content, published, coverImage } = body;
 
-    if (slug) {
+    const existingBefore = await prisma.post.findUnique({
+      where: { id },
+      select: { slug: true },
+    });
+
+    let cleanSlug: string | undefined;
+    if (slug !== undefined) {
+      cleanSlug = normalizeSlug(slug);
+      if (!cleanSlug) {
+        return NextResponse.json(
+          { error: "รูปแบบ Slug ไม่ถูกต้อง" },
+          { status: 400 },
+        );
+      }
       const existing = await prisma.post.findFirst({
-        where: { slug: slug.trim().toLowerCase(), NOT: { id } },
+        where: { slug: cleanSlug, NOT: { id } },
       });
       if (existing) {
         return NextResponse.json(
-          { error: `Slug "${slug}" ถูกใช้งานโดยบทความอื่นแล้ว` },
+          { error: `Slug "${cleanSlug}" ถูกใช้งานโดยบทความอื่นแล้ว` },
           { status: 409 },
         );
       }
+    }
+
+    if (coverImage !== undefined && coverImage?.trim() && !isSafeImageUrl(coverImage)) {
+      return NextResponse.json(
+        { error: "รูปแบบ URL ภาพปกบทความไม่ถูกต้องหรือไม่ปลอดภัย" },
+        { status: 400 },
+      );
     }
 
     const updatedPost = await prisma.post.update({
       where: { id },
       data: {
         ...(title !== undefined && { title: title.trim() }),
-        ...(slug !== undefined && { slug: slug.trim().toLowerCase() }),
+        ...(cleanSlug !== undefined && { slug: cleanSlug }),
         ...(content !== undefined && { content: content.trim() }),
         ...(published !== undefined && { published }),
         ...(coverImage !== undefined && {
@@ -67,6 +88,9 @@ export async function PUT(
     });
 
     revalidatePath("/blog");
+    if (existingBefore?.slug && existingBefore.slug !== updatedPost.slug) {
+      revalidatePath(`/blog/${existingBefore.slug}`);
+    }
     revalidatePath(`/blog/${updatedPost.slug}`);
 
     return NextResponse.json(updatedPost, { status: 200 });

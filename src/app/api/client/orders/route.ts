@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
 
 function sanitizeOrderForClient<
   T extends {
@@ -33,6 +34,15 @@ function sanitizeOrderForClient<
 }
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const limit = consumeRateLimit("client-order-lookup", ip, 30, 5 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "มีการค้นหาถี่เกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง" },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await req.json();
     const query = String(body.query || body.lineUid || body.orderCode || body.search || "").trim();

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
+import { isSafeExternalUrl, isValidOrderStatus } from "@/lib/validation";
 
 // PUT /api/admin/orders/[id] — อัปเดตรายละเอียด สถานะ ลิงก์ไฟล์ กำหนดส่ง และข้อมูลลูกค้า
 export async function PUT(
@@ -16,9 +17,23 @@ export async function PUT(
     const body = await req.json();
     const { title, totalPrice, status, fileLink, dueDate, displayName, phone } = body;
 
-    if (totalPrice !== undefined && Number.isNaN(Number(totalPrice))) {
+    if (totalPrice !== undefined && (Number.isNaN(Number(totalPrice)) || Number(totalPrice) < 0)) {
       return NextResponse.json(
         { error: "รูปแบบราคาค่าบริการไม่ถูกต้อง" },
+        { status: 400 },
+      );
+    }
+
+    if (status !== undefined && !isValidOrderStatus(status)) {
+      return NextResponse.json(
+        { error: "สถานะออเดอร์ไม่ถูกต้อง" },
+        { status: 400 },
+      );
+    }
+
+    if (fileLink !== undefined && fileLink?.trim() && !isSafeExternalUrl(fileLink)) {
+      return NextResponse.json(
+        { error: "ลิงก์ไฟล์งานต้องขึ้นต้นด้วย https:// หรือ http:// เท่านั้น" },
         { status: 400 },
       );
     }

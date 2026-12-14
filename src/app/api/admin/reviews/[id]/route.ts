@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
 
@@ -22,6 +23,7 @@ export async function PUT(
       },
     });
 
+    revalidatePath("/");
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Error updating review:", error);
@@ -45,6 +47,7 @@ export async function DELETE(
     await prisma.review.delete({
       where: { id },
     });
+    revalidatePath("/");
     return NextResponse.json({ message: "ลบรีวิวสำเร็จ" });
   } catch (error) {
     console.error("Error deleting review:", error);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
+import { isSafeImageUrl, normalizeSlug } from "@/lib/validation";
 import type { CreatePostPayload } from "@/types";
 
 // GET /api/admin/posts — ดึงบทความทั้งหมด (ทั้ง published และ draft)
@@ -50,11 +51,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cleanSlug = normalizeSlug(slug);
+    if (!cleanSlug) {
+      return NextResponse.json(
+        { error: "รูปแบบ Slug ไม่ถูกต้อง" },
+        { status: 400 },
+      );
+    }
+
+    if (coverImage?.trim() && !isSafeImageUrl(coverImage)) {
+      return NextResponse.json(
+        { error: "รูปแบบ URL ภาพปกบทความไม่ถูกต้องหรือไม่ปลอดภัย" },
+        { status: 400 },
+      );
+    }
+
     // ตรวจสอบว่า slug ซ้ำหรือไม่
-    const existing = await prisma.post.findUnique({ where: { slug } });
+    const existing = await prisma.post.findUnique({ where: { slug: cleanSlug } });
     if (existing) {
       return NextResponse.json(
-        { error: `Slug "${slug}" ถูกใช้งานแล้ว กรุณาเลือก slug อื่น` },
+        { error: `Slug "${cleanSlug}" ถูกใช้งานแล้ว กรุณาเลือก slug อื่น` },
         { status: 409 },
       );
     }
@@ -62,7 +78,7 @@ export async function POST(req: NextRequest) {
     const newPost = await prisma.post.create({
       data: {
         title: title.trim(),
-        slug: slug.trim().toLowerCase(),
+        slug: cleanSlug,
         content: content.trim(),
         published: published ?? false,
         coverImage: coverImage?.trim() || null,

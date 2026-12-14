@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
+import { isSafeImageUrl } from "@/lib/validation";
 
 // PUT /api/admin/portfolios/[id] — แก้ไขผลงาน (รองรับหลายรูปภาพ)
 export async function PUT(
@@ -17,16 +18,36 @@ export async function PUT(
     const body = await req.json();
     const { categoryId, title, description, imageUrl, published, images, sortOrder } = body;
 
-    // ตรวจสอบรูปภาพ
+    const existingBefore = await prisma.portfolio.findUnique({
+      where: { id },
+      select: { category: { select: { slug: true } } },
+    });
+
+    // ตรวจสอบรูปภาพและความปลอดภัยของ URL
     let imageList: string[] | undefined = undefined;
     if (Array.isArray(images)) {
-      imageList = images.filter((img) => typeof img === "string" && img.trim());
+      imageList = images
+        .filter((img): img is string => typeof img === "string" && Boolean(img.trim()))
+        .map((s) => s.trim());
+      if (imageList.some((url) => !isSafeImageUrl(url))) {
+        return NextResponse.json(
+          { error: "รูปแบบ URL รูปภาพไม่ถูกต้องหรือไม่ปลอดภัย" },
+          { status: 400 }
+        );
+      }
     }
 
     const coverUrl =
       imageUrl !== undefined
         ? imageUrl?.trim() || (imageList && imageList.length > 0 ? imageList[0] : null)
         : undefined;
+
+    if (coverUrl && !isSafeImageUrl(coverUrl)) {
+      return NextResponse.json(
+        { error: "รูปแบบ URL รูปหน้าปกไม่ถูกต้องหรือไม่ปลอดภัย" },
+        { status: 400 }
+      );
+    }
 
     const updated = await prisma.portfolio.update({
       where: { id },
@@ -70,9 +91,12 @@ export async function PUT(
       },
     });
 
-    // อัปเดตแคช CDN หน้าเว็บทันที
+    // อัปเดตแคช CDN หน้าเว็บทันที (รวมถึงหมวดเดิมกรณีย้ายหมวด)
     revalidatePath("/");
     revalidatePath("/portfolio");
+    if (existingBefore?.category?.slug) {
+      revalidatePath(`/portfolio/${existingBefore.category.slug}`);
+    }
     if (finalPortfolio?.category?.slug) {
       revalidatePath(`/portfolio/${finalPortfolio.category.slug}`);
     }

@@ -1,47 +1,16 @@
 import { NextResponse } from "next/server";
 import { SignJWT } from "jose";
 import crypto from "crypto";
+import {
+  consumeRateLimit,
+  getClientIp,
+  isRateLimited,
+  resetRateLimit,
+} from "@/lib/rate-limit";
 
-// In-memory rate limiting for brute-force protection
-interface AttemptRecord {
-  count: number;
-  resetAt: number;
-}
-const loginAttempts = new Map<string, AttemptRecord>();
-
-function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
-  }
-  return req.headers.get("x-real-ip") || "unknown-ip";
-}
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const record = loginAttempts.get(ip);
-  if (!record) return false;
-  if (now > record.resetAt) {
-    loginAttempts.delete(ip);
-    return false;
-  }
-  return record.count >= 5;
-}
-
-function recordFailedAttempt(ip: string) {
-  const now = Date.now();
-  const windowMs = 5 * 60 * 1000; // 5 minutes lockout
-  const record = loginAttempts.get(ip);
-  if (!record || now > record.resetAt) {
-    loginAttempts.set(ip, { count: 1, resetAt: now + windowMs });
-  } else {
-    record.count += 1;
-  }
-}
-
-function resetAttempts(ip: string) {
-  loginAttempts.delete(ip);
-}
+const LOGIN_NAMESPACE = "admin-login";
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 5 * 60 * 1000;
 
 // Constant-time string comparison to prevent timing attacks
 function safeCompare(a: string, b: string): boolean {
@@ -54,7 +23,7 @@ export async function POST(req: Request) {
   const ip = getClientIp(req);
 
   // 1. ตรวจสอบการพยายามล็อกอินผิดซ้ำ (Brute-force protection)
-  if (isRateLimited(ip)) {
+  if (isRateLimited(LOGIN_NAMESPACE, ip, MAX_LOGIN_ATTEMPTS)) {
     return NextResponse.json(
       { error: "ป้อนรหัสผ่านผิดเกิน 5 ครั้ง กรุณารอ 5 นาทีแล้วลองใหม่อีกครั้ง" },
       { status: 429 }
@@ -84,7 +53,7 @@ export async function POST(req: Request) {
 
     // 2. ตรวจสอบรหัสผ่านด้วย Constant-Time Comparison
     if (!inputPassword || !safeCompare(inputPassword, expectedPassword)) {
-      recordFailedAttempt(ip);
+      consumeRateLimit(LOGIN_NAMESPACE, ip, MAX_LOGIN_ATTEMPTS, LOGIN_WINDOW_MS);
       return NextResponse.json(
         { error: "รหัสผ่านไม่ถูกต้อง" },
         { status: 401 },
@@ -92,7 +61,7 @@ export async function POST(req: Request) {
     }
 
     // รหัสผ่านถูกต้อง ล้างประวัติการพยายามล็อกอินผิด
-    resetAttempts(ip);
+    resetRateLimit(LOGIN_NAMESPACE, ip);
 
     // 3. สร้าง JWT Token เข้ารหัสด้วย HS256
     const secret = new TextEncoder().encode(secretKey);

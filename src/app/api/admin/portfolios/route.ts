@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
+import { isSafeImageUrl } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -44,13 +45,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const imageList: string[] = Array.isArray(images)
-      ? images.filter((img) => typeof img === "string" && img.trim())
+    const rawImages: string[] = Array.isArray(images)
+      ? images.filter((img): img is string => typeof img === "string" && Boolean(img.trim())).map((s) => s.trim())
       : imageUrl?.trim()
       ? [imageUrl.trim()]
       : [];
 
-    const coverUrl = imageUrl?.trim() || (imageList.length > 0 ? imageList[0] : null);
+    if (rawImages.some((url) => !isSafeImageUrl(url))) {
+      return NextResponse.json(
+        { error: "รูปแบบ URL รูปภาพไม่ถูกต้องหรือไม่ปลอดภัย (รองรับเฉพาะ https://, /uploads/... หรือภาพ bitmap)" },
+        { status: 400 }
+      );
+    }
+
+    const coverCandidate = imageUrl?.trim() || (rawImages.length > 0 ? rawImages[0] : null);
+    if (coverCandidate && !isSafeImageUrl(coverCandidate)) {
+      return NextResponse.json(
+        { error: "รูปแบบ URL รูปหน้าปกไม่ถูกต้องหรือไม่ปลอดภัย" },
+        { status: 400 }
+      );
+    }
+    const imageList = rawImages;
+    const coverUrl = coverCandidate;
 
     const portfolio = await prisma.portfolio.create({
       data: {

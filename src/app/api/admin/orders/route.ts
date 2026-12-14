@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
+import { isValidOrderStatus } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -36,9 +37,16 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { lineUid, displayName, phone, title, totalPrice, status, dueDate } = body;
 
-    if (!displayName?.trim() || !title?.trim() || Number.isNaN(Number(totalPrice))) {
+    if (!displayName?.trim() || !title?.trim() || Number.isNaN(Number(totalPrice)) || Number(totalPrice) < 0) {
       return NextResponse.json(
-        { error: "ข้อมูลไม่ครบถ้วน (กรุณากรอกชื่อลูกค้า, ชื่องาน และราคา)" },
+        { error: "ข้อมูลไม่ครบถ้วนหรือราคาไม่ถูกต้อง (กรุณากรอกชื่อลูกค้า, ชื่องาน และราคาตั้งแต่ 0 ขึ้นไป)" },
+        { status: 400 }
+      );
+    }
+
+    if (status !== undefined && !isValidOrderStatus(status)) {
+      return NextResponse.json(
+        { error: "สถานะออเดอร์ไม่ถูกต้อง" },
         { status: 400 }
       );
     }
