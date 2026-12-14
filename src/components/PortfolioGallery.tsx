@@ -3,6 +3,12 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { PortfolioItem, PortfolioImage } from "@/types";
+import {
+  ArrowRightIcon,
+  CloseIcon,
+  LineIcon,
+  SearchIcon,
+} from "@/components/Icons";
 
 type PortfolioWithImages = PortfolioItem & {
   images?: PortfolioImage[];
@@ -25,7 +31,6 @@ export default function PortfolioGallery({
   const [searchTerm, setSearchTerm] = useState("");
   const [isZoomed, setIsZoomed] = useState(false);
 
-  // Touch swipe tracking for mobile carousel
   const touchStartX = useRef<number | null>(null);
 
   const getImages = useCallback((item: PortfolioWithImages | null): string[] => {
@@ -77,11 +82,8 @@ export default function PortfolioGallery({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (isZoomed) {
-          setIsZoomed(false);
-        } else {
-          closeLightbox();
-        }
+        if (isZoomed) setIsZoomed(false);
+        else closeLightbox();
       } else if (e.key === "ArrowLeft") {
         prevImage();
       } else if (e.key === "ArrowRight") {
@@ -89,95 +91,94 @@ export default function PortfolioGallery({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
-
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
     };
   }, [selectedPortfolio, isZoomed, prevImage, nextImage]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (isZoomed) return;
+    if (isZoomed || activeImages.length <= 1) return;
     touchStartX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (isZoomed || touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 45) {
-      if (diff > 0) nextImage();
-      else prevImage();
-    }
+    if (touchStartX.current === null || isZoomed) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
     touchStartX.current = null;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) prevImage();
+      else nextImage();
+    }
   };
 
   if (portfolios.length === 0) {
     return (
-      <div className="text-center py-20 px-6 bg-gradient-to-b from-gray-50 to-white rounded-3xl border border-gray-100 max-w-2xl mx-auto shadow-xs">
-        <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-5 shadow-xs">
+      <div className="text-center py-16 bg-white rounded-3xl border border-slate-200/80 max-w-lg mx-auto p-8 shadow-xs space-y-4">
+        <div className="w-16 h-16 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center text-3xl mx-auto">
           {categoryIcon || "📂"}
         </div>
-        <h3 className="text-xl font-bold text-gray-800">
-          ยังไม่มีผลงานในหมวด {categoryName}
-        </h3>
-        <p className="text-gray-500 text-sm mt-2 max-w-md mx-auto leading-relaxed">
-          แอดมินกำลังเตรียมอัปเดตผลงานจริงเร็วๆ นี้ คุณสามารถส่งโจทย์ รายละเอียด หรือสอบถามงานหมวดนี้กับทีมงานได้ทันทีครับ
-        </p>
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="space-y-1.5">
+          <p className="text-slate-900 font-bold text-lg">
+            ยังไม่มีตัวอย่างงานในหมวด {categoryName}
+          </p>
+          <p className="text-slate-500 text-sm leading-relaxed">
+            แอดมินกำลังทยอยอัปเดตตัวอย่างงานจริงในหมวดนี้ครับ คุณสามารถทัก LINE ส่งโจทย์เพื่อปรึกษาและขอดูแนวทางงานได้เลย
+          </p>
+        </div>
+        <div className="pt-2">
           <Link
-            href="/contact"
-            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-7 py-3 rounded-full text-sm transition shadow-md hover:shadow-lg hover:-translate-y-0.5"
+            href={`/contact?category=${encodeURIComponent(categoryName)}`}
+            className="inline-flex items-center gap-2 bg-[#06C755] hover:bg-[#05b24c] text-white font-semibold px-6 py-3 rounded-xl text-sm transition shadow-sm"
           >
-            💬 สอบถามหรือสั่งงานทาง LINE
-          </Link>
-          <Link
-            href="/portfolio"
-            className="w-full sm:w-auto bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-medium px-6 py-3 rounded-full text-sm transition"
-          >
-            ← ดูหมวดหมู่อื่น
+            <LineIcon className="w-4 h-4" />
+            <span>ส่งโจทย์สอบถามทาง LINE</span>
           </Link>
         </div>
       </div>
     );
   }
 
-  const filteredPortfolios = portfolios.filter((p) => {
-    if (!searchTerm.trim()) return true;
-    const q = searchTerm.toLowerCase();
-    return (
-      p.title.toLowerCase().includes(q) ||
-      (p.description && p.description.toLowerCase().includes(q))
-    );
-  });
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const filteredPortfolios = normalizedSearch
+    ? portfolios.filter(
+        (p) =>
+          p.title.toLowerCase().includes(normalizedSearch) ||
+          (p.description && p.description.toLowerCase().includes(normalizedSearch))
+      )
+    : portfolios;
 
   return (
-    <div className="space-y-6">
-      {/* Search inside category */}
+    <>
+      {/* Filter & Count Bar */}
       {portfolios.length >= 2 && (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <p className="text-xs text-gray-500 font-medium">
-            แสดง {filteredPortfolios.length} จาก {portfolios.length} ผลงานในหมวด {categoryName}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7">
+          <p className="text-xs sm:text-sm text-slate-500 font-medium">
+            แสดง{" "}
+            <span className="font-bold text-slate-900">
+              {filteredPortfolios.length}
+            </span>{" "}
+            จาก {portfolios.length} ผลงานในหมวด {categoryName}
           </p>
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-80">
+            <SearchIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="ค้นหาชื่องานหรือคำสำคัญ..."
-              className="w-full bg-gray-50 border border-gray-200 focus:bg-white rounded-xl pl-9 pr-8 py-2 text-xs focus:ring-2 focus:ring-blue-400 outline-none transition"
+              className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition shadow-xs"
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">
-              🔍
-            </span>
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                aria-label="ล้างคำค้นหา"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
               >
-                ✕
+                <CloseIcon className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -186,15 +187,14 @@ export default function PortfolioGallery({
 
       {/* Portfolio Grid Cards */}
       {filteredPortfolios.length === 0 ? (
-        <div className="text-center py-14 bg-gray-50 rounded-2xl border border-gray-100">
-          <p className="text-3xl mb-2">🔍</p>
-          <p className="text-sm font-semibold text-gray-700">
+        <div className="text-center py-14 bg-white rounded-2xl border border-slate-200/80">
+          <p className="text-sm font-semibold text-slate-800">
             ไม่พบผลงานที่ตรงกับ &ldquo;{searchTerm}&rdquo;
           </p>
           <button
             type="button"
             onClick={() => setSearchTerm("")}
-            className="mt-3 text-xs text-blue-600 hover:underline font-medium"
+            className="mt-3 text-xs text-blue-600 hover:underline font-semibold cursor-pointer"
           >
             ล้างคำค้นหา
           </button>
@@ -207,13 +207,20 @@ export default function PortfolioGallery({
             const hasMultipleImages = itemImages.length > 1;
 
             return (
-              <div
+              <article
                 key={item.id}
                 onClick={() => openLightbox(item)}
-                className="group bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden cursor-pointer flex flex-col"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openLightbox(item);
+                  }
+                }}
+                className="group bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-blue-300 hover:-translate-y-1 transition duration-300 overflow-hidden cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                {/* Image Thumbnail */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-gray-900">
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
                   {coverImage ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -223,242 +230,230 @@ export default function PortfolioGallery({
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         loading="lazy"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition duration-300" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
                     </>
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col items-center justify-center gap-2 group-hover:scale-105 transition duration-300">
+                    <div className="w-full h-full bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col items-center justify-center gap-2">
                       <span className="text-5xl">{categoryIcon || "📁"}</span>
-                      <span className="text-xs text-blue-600 font-medium">
+                      <span className="text-xs text-blue-700 font-medium">
                         {categoryName}
                       </span>
                     </div>
                   )}
 
-                  {/* Multiple Images Badge */}
                   {hasMultipleImages && (
-                    <div className="absolute top-3 right-3 bg-black/70 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5 font-medium shadow-md border border-white/20">
-                      <span>📷</span>
-                      <span>{itemImages.length} รูปภาพ</span>
-                    </div>
+                    <span className="absolute top-3 right-3 bg-slate-950/75 backdrop-blur-md text-white text-[11px] px-2.5 py-1 rounded-full font-semibold border border-white/15">
+                      {itemImages.length} รูป
+                    </span>
                   )}
 
-                  {/* Top Category Badge */}
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-gray-800 text-xs px-2.5 py-1 rounded-full font-medium shadow-sm flex items-center gap-1">
-                    <span>{categoryIcon || "📁"}</span>
-                    <span>{categoryName}</span>
+                  <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition duration-200">
+                    <span className="bg-white/95 text-slate-900 text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                      คลิกเพื่อดูภาพเต็ม
+                    </span>
                   </div>
                 </div>
 
-                {/* Info Body */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition line-clamp-2 text-base leading-snug">
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <h3 className="font-bold text-slate-900 text-sm sm:text-base group-hover:text-blue-600 transition line-clamp-2 leading-snug">
                       {item.title}
                     </h3>
-
                     {item.description && (
-                      <p className="text-xs text-gray-500 line-clamp-3 mt-2 leading-relaxed">
+                      <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                         {item.description}
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
-                    <span className="flex items-center gap-1.5 text-gray-500">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>ส่งมอบงานจริง</span>
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="text-slate-400">
+                      {hasMultipleImages
+                        ? `${itemImages.length} ภาพตัวอย่าง`
+                        : "1 ภาพตัวอย่าง"}
                     </span>
-                    <span className="text-blue-600 font-semibold group-hover:underline flex items-center gap-1">
-                      ดูตัวอย่างงาน →
+                    <span className="inline-flex items-center gap-1 text-blue-600 font-semibold">
+                      <span>เปิดดู</span>
+                      <ArrowRightIcon className="w-3.5 h-3.5" />
                     </span>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       )}
 
-      {/* Lightbox Modal */}
+      {/* Premium Lightbox Modal */}
       {selectedPortfolio && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 animate-fade-in"
           onClick={closeLightbox}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedPortfolio.title}
         >
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={closeLightbox}
-            className="absolute top-3 right-3 sm:top-5 sm:right-5 text-white/90 hover:text-white bg-white/10 hover:bg-white/25 p-2 rounded-full transition duration-200 z-50 text-xl w-10 h-10 flex items-center justify-center shadow-lg"
-            title="ปิดหน้าต่าง (Esc)"
-          >
-            ✕
-          </button>
-
-          {/* Modal Container */}
           <div
+            className="bg-white rounded-2xl sm:rounded-3xl max-w-6xl w-full max-h-[94vh] flex flex-col lg:flex-row overflow-hidden shadow-2xl animate-scale-up"
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col md:flex-row relative animate-scale-up border border-white/10"
           >
-            {/* Left: Image Carousel (60% width) */}
-            <div
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="relative md:w-3/5 bg-gray-950 flex flex-col justify-between min-h-[300px] md:min-h-[560px] select-none"
-            >
-              {/* Image Counter & Zoom Toggle */}
-              {activeImages.length > 0 && (
-                <div className="p-3 bg-gradient-to-b from-black/80 to-transparent flex items-center justify-between text-white z-10">
-                  <span className="text-xs text-gray-300 font-medium">
-                    {categoryName}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsZoomed((z) => !z)}
-                      className="text-[11px] bg-white/15 hover:bg-white/30 text-white px-2.5 py-1 rounded-full transition"
-                    >
-                      {isZoomed ? "🔎 ย่อกลับ" : "🔍 ซูมดูชัดๆ"}
-                    </button>
-                    <span className="text-xs text-white/90 font-mono bg-black/50 px-2.5 py-0.5 rounded-full">
-                      {currentImageIndex + 1} / {activeImages.length}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Main Image Display */}
+            {/* Left: Image Stage + Filmstrip */}
+            <div className="flex-1 bg-slate-950 flex flex-col min-h-[42vh] lg:min-h-[72vh] relative select-none">
               <div
-                className={`relative flex-1 flex items-center justify-center p-3 ${
-                  isZoomed ? "overflow-auto cursor-zoom-out" : "overflow-hidden"
-                }`}
+                className="flex-1 flex items-center justify-center relative overflow-auto p-3 sm:p-5"
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
               >
                 {activeImages.length > 0 ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activeImages[currentImageIndex]}
-                      alt={`${selectedPortfolio.title} - รูปที่ ${currentImageIndex + 1}`}
+                      alt={`${selectedPortfolio.title} — ภาพที่ ${currentImageIndex + 1}`}
                       onClick={() => setIsZoomed((z) => !z)}
-                      className={
+                      className={`transition-all duration-300 rounded-lg ${
                         isZoomed
-                          ? "max-w-none w-[150%] md:w-[175%] h-auto rounded-lg shadow-2xl cursor-zoom-out transition duration-200"
-                          : "max-h-[48vh] md:max-h-[66vh] w-auto max-w-full object-contain rounded-lg shadow-2xl cursor-zoom-in transition duration-200"
-                      }
+                          ? "w-[165%] max-w-none cursor-zoom-out"
+                          : "max-h-[60vh] lg:max-h-[70vh] max-w-full object-contain cursor-zoom-in"
+                      }`}
                     />
 
-                    {/* Previous Button */}
-                    {activeImages.length > 1 && !isZoomed && (
-                      <button
-                        type="button"
-                        onClick={prevImage}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow-xl text-xl border border-white/20 focus:outline-none"
-                        title="รูปก่อนหน้า (ลูกศรซ้าย)"
-                      >
-                        ‹
-                      </button>
+                    {activeImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={prevImage}
+                          aria-label="ภาพก่อนหน้า"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center border border-white/15 shadow-lg transition cursor-pointer"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          type="button"
+                          onClick={nextImage}
+                          aria-label="ภาพถัดไป"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center border border-white/15 shadow-lg transition cursor-pointer"
+                        >
+                          ›
+                        </button>
+                      </>
                     )}
 
-                    {/* Next Button */}
-                    {activeImages.length > 1 && !isZoomed && (
+                    {/* Top Controls */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                      <span className="bg-slate-900/80 text-white text-xs font-mono px-3 py-1 rounded-full border border-white/15 pointer-events-auto">
+                        {currentImageIndex + 1} / {activeImages.length}
+                      </span>
                       <button
                         type="button"
-                        onClick={nextImage}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow-xl text-xl border border-white/20 focus:outline-none"
-                        title="รูปถัดไป (ลูกศรขวา)"
+                        onClick={() => setIsZoomed((z) => !z)}
+                        className="bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-medium px-3 py-1 rounded-full border border-white/15 transition pointer-events-auto cursor-pointer"
                       >
-                        ›
+                        {isZoomed ? "ย่อภาพ (100%)" : "ซูมขยาย"}
                       </button>
-                    )}
+                    </div>
                   </>
                 ) : (
-                  <div className="text-center text-gray-500 py-16">
-                    <span className="text-6xl block mb-2">{categoryIcon || "📁"}</span>
-                    <span className="text-sm">ไม่มีรูปภาพประกอบ</span>
+                  <div className="text-center text-slate-400 p-10 space-y-2">
+                    <span className="text-5xl block">{categoryIcon || "📁"}</span>
+                    <p className="text-sm">ผลงานนี้ไม่มีภาพตัวอย่าง</p>
                   </div>
                 )}
               </div>
 
-              {/* Bottom Thumbnail Strip */}
+              {/* Thumbnail Filmstrip */}
               {activeImages.length > 1 && (
-                <div className="p-3 bg-black/80 backdrop-blur-md flex items-center justify-center gap-2 overflow-x-auto z-10">
-                  {activeImages.map((imgUrl, idx) => (
-                    <button
-                      type="button"
-                      key={idx}
-                      onClick={() => {
-                        setIsZoomed(false);
-                        setCurrentImageIndex(idx);
-                      }}
-                      className={`relative w-12 h-10 rounded-md overflow-hidden border-2 transition shrink-0 ${
-                        idx === currentImageIndex
-                          ? "border-blue-500 scale-105 ring-2 ring-blue-400/50"
-                          : "border-white/20 opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={imgUrl}
-                        alt={`thumb-${idx}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  ))}
+                <div className="bg-slate-900/90 border-t border-white/10 px-4 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  {activeImages.map((imgUrl, idx) => {
+                    const isCurrent = idx === currentImageIndex;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setIsZoomed(false);
+                          setCurrentImageIndex(idx);
+                        }}
+                        className={`relative w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                          isCurrent
+                            ? "border-blue-500 ring-2 ring-blue-500/40 opacity-100"
+                            : "border-transparent opacity-60 hover:opacity-100"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgUrl}
+                          alt={`thumbnail-${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* Right: Portfolio Details (40% width) */}
-            <div className="md:w-2/5 p-6 flex flex-col justify-between bg-white overflow-y-auto max-h-[45vh] md:max-h-[560px]">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">{categoryIcon || "📁"}</span>
-                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
-                    {categoryName}
+            {/* Right: Details Panel */}
+            <div className="w-full lg:w-96 bg-white flex flex-col max-h-[42vh] lg:max-h-full border-t lg:border-t-0 lg:border-l border-slate-200">
+              <div className="p-5 border-b border-slate-100 flex items-start justify-between gap-3">
+                <div className="space-y-1.5 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-0.5 rounded-full">
+                    <span>{categoryIcon || "📁"}</span>
+                    <span>{categoryName}</span>
                   </span>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                    {selectedPortfolio.title}
+                  </h2>
                 </div>
-
-                <h2 className="text-xl font-bold text-gray-900 leading-snug">
-                  {selectedPortfolio.title}
-                </h2>
-
-                {selectedPortfolio.description && (
-                  <div className="text-sm text-gray-600 leading-relaxed whitespace-pre-line bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                    {selectedPortfolio.description}
-                  </div>
-                )}
-
-                <div className="space-y-2 pt-2">
-                  <div className="flex items-center gap-2 text-xs text-gray-600">
-                    <span className="text-emerald-500 font-bold">✓</span>
-                    <span>ส่งมอบงานตรงเวลา แก้ไขงานได้ตามตกลง</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-600">
-                    <span className="text-emerald-500 font-bold">✓</span>
-                    <span>รักษาความลับและข้อมูลส่วนบุคคล ปลอดภัย 100%</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-gray-100 space-y-2.5 mt-6">
-                <Link
-                  href="/contact"
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-xl text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-center"
-                >
-                  <span>💬 สั่งงานแบบนี้ผ่าน LINE</span>
-                </Link>
                 <button
                   type="button"
                   onClick={closeLightbox}
-                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 rounded-xl text-xs transition"
+                  aria-label="ปิดหน้าต่าง"
+                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition cursor-pointer"
                 >
-                  ปิดหน้าต่าง
+                  <CloseIcon className="w-5 h-5" />
                 </button>
+              </div>
+
+              <div className="p-5 flex-1 overflow-y-auto space-y-4">
+                {selectedPortfolio.description ? (
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      รายละเอียดผลงาน
+                    </p>
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                      {selectedPortfolio.description}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    ตัวอย่างผลงานจริงในหมวด {categoryName}
+                  </p>
+                )}
+
+                <div className="bg-slate-50 rounded-2xl border border-slate-200/70 p-4 text-xs text-slate-600 space-y-1.5">
+                  <p className="font-semibold text-slate-800">
+                    อยากได้งานสไตล์นี้หรือหัวข้อใกล้เคียง?
+                  </p>
+                  <p className="leading-relaxed">
+                    กดปุ่มด้านล่างเพื่อส่งชื่อผลงานนี้เป็นตัวอย่างอ้างอิงให้แอดมินประเมินราคาฟรีได้เลยครับ
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 space-y-2">
+                <Link
+                  href={`/contact?category=${encodeURIComponent(categoryName)}&ref=${encodeURIComponent(selectedPortfolio.title)}`}
+                  className="flex items-center justify-center gap-2 w-full bg-[#06C755] hover:bg-[#05b24c] text-white font-semibold py-3 px-4 rounded-xl text-sm transition shadow-sm"
+                >
+                  <LineIcon className="w-4 h-4" />
+                  <span>สั่งทำงานแนวนี้ทาง LINE</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

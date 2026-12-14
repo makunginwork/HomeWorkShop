@@ -1,138 +1,196 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CopyLineButton from "@/components/CopyLineButton";
+import OrderBriefBuilder from "@/components/OrderBriefBuilder";
+import {
+  ChevronDownIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  LineIcon,
+  ShieldCheckIcon,
+} from "@/components/Icons";
 
 export const metadata: Metadata = {
-  title: "ติดต่อสั่งงาน",
-  description: "ช่องทางติดต่อสั่งงาน — LINE OA, สอบถามราคา, ขั้นตอนการสั่งงาน และคำถามที่พบบ่อย",
+  title: "ติดต่อสั่งงาน & ประเมินราคาฟรี",
+  description:
+    "ช่องทางติดต่อสั่งงานผ่าน LINE OA, เครื่องมือช่วยสรุปโจทย์ประเมินราคาฟรี, ขั้นตอนการสั่งงาน และคำถามที่พบบ่อย",
 };
 
 const LINE_URL = "https://lin.ee/SX2Ndnk";
 
 const steps = [
-  { icon: "💬", title: "ทักแชท LINE", desc: "ส่งโจทย์ รายละเอียดงาน และวันกำหนดส่ง" },
-  { icon: "💰", title: "ตกลงราคา", desc: "ประเมินราคาฟรี ชำระมัดจำเพื่อจองคิวงาน" },
-  { icon: "⏳", title: "รอรับงาน", desc: "เช็คสถานะงานได้ตลอด 24 ชม. ผ่านเว็บ" },
-  { icon: "✅", title: "รับไฟล์งาน", desc: "ตรวจงาน ชำระส่วนที่เหลือ และดาวน์โหลดไฟล์" },
+  { num: "01", title: "ทักแชทส่งโจทย์", desc: "ส่งไฟล์โจทย์ รายละเอียดงาน และวันกำหนดส่งทาง LINE" },
+  { num: "02", title: "ประเมินราคาฟรี", desc: "แจ้งราคาและระยะเวลาชัดเจน ชำระมัดจำเพื่อยืนยันคิวงาน" },
+  { num: "03", title: "ติดตามสถานะ 24 ชม.", desc: "รับรหัส HW-XXXX เช็คความคืบหน้าได้ตลอดเวลาผ่านหน้าเว็บ" },
+  { num: "04", title: "ตรวจรับไฟล์งาน", desc: "ตรวจสอบความเรียบร้อย ชำระส่วนที่เหลือ และรับลิงก์ดาวน์โหลด" },
 ];
 
 const faqs = [
   {
     q: "ประเมินราคาอย่างไร มีค่าใช้จ่ายตอนปรึกษาไหม?",
-    a: "ปรึกษาและประเมินราคาฟรี 100% ครับ ราคาคิดตามความยากง่าย ความยาว และระยะเวลาที่ต้องการใช้งานจริง",
+    a: "ปรึกษาและประเมินราคาฟรี 100% ครับ ราคาจะประเมินตามความยากง่าย ปริมาณเนื้อหา โปรแกรมที่ใช้ และระยะเวลาที่ต้องการใช้งานจริง",
   },
   {
     q: "หากงานส่งไปแล้วมีจุดที่อยากปรับแก้ ทำได้ไหม?",
-    a: "สามารถแจ้งปรับแก้ให้ตรงตามเงื่อนไขที่ตกลงไว้เบื้องต้นได้ฟรีจนกว่าจะเรียบร้อยครับ",
+    a: "สามารถแจ้งปรับแก้ให้ตรงตามขอบเขตและบรีฟที่ตกลงไว้เบื้องต้นได้ฟรีจนกว่าจะเรียบร้อยครับ",
   },
   {
     q: "ข้อมูลส่วนตัวหรือไฟล์งานจะถูกเปิดเผยไหม?",
-    a: "ปลอดภัย 100% เราไม่เผยแพร่ชื่อ-นามสกุล ข้อมูลลูกค้า หรือไฟล์ส่วนตัวลงบนหน้าเว็บหรือที่อื่นเด็ดขาด",
+    a: "ปลอดภัย 100% เราไม่เปิดเผยชื่อ-นามสกุล ข้อมูลลูกค้า สถาบัน หรือไฟล์งานส่วนตัวลงบนหน้าเว็บหรือที่อื่นเด็ดขาด",
   },
   {
     q: "รับงานด่วน (ส่งภายใน 24 ชม.) ได้ไหม?",
-    a: "รับได้ครับ ทักมาสอบถามคิวว่างทาง LINE ได้เลย ทีมงานจะเช็คคิวและแจ้งให้ทราบทันที",
+    a: "รับได้ครับ สามารถทักมาสอบถามคิวว่างทาง LINE ได้เลย แอดมินจะเช็คคิวและแจ้งเวลาที่ส่งได้ทันที",
+  },
+  {
+    q: "เช็คสถานะงานและรับไฟล์งานทางไหน?",
+    a: "หลังยืนยันคิวงาน แอดมินจะส่งรหัสออเดอร์ (เช่น HW-2401) ให้คุณสามารถกรอกเช็คความคืบหน้าและรับลิงก์ไฟล์ได้ที่หน้า เช็คสถานะงาน บนเว็บไซต์นี้ครับ",
   },
 ];
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-slate-50/40 flex flex-col">
       <Navbar />
 
       {/* Header */}
-      <section className="bg-gradient-to-br from-green-50 to-emerald-50 py-14 px-6">
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <h1 className="text-4xl font-bold text-gray-900">
-            ติดต่อ<span className="text-green-600">สั่งงาน</span>
+      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-slate-50/40 border-b border-slate-200/70 py-14 px-6">
+        <div className="absolute inset-0 bg-grid-slate pointer-events-none" />
+        <div className="relative max-w-4xl mx-auto text-center space-y-3.5">
+          <div className="inline-flex items-center gap-2 bg-white border border-emerald-200 text-emerald-700 text-xs font-semibold px-4 py-1.5 rounded-full shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>ปรึกษาและประเมินราคาฟรี ไม่มีค่าใช้จ่ายล่วงหน้า</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+            ติดต่อ<span className="text-[#06C755]">สั่งงาน</span>ผ่าน LINE OA
           </h1>
-          <p className="text-base sm:text-lg text-gray-600">
-            ส่งโจทย์หรือรายละเอียดมาปรึกษาและประเมินราคาฟรีก่อนตัดสินใจได้เลยครับ
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+            เลือกส่งโจทย์โดยตรงผ่าน LINE หรือใช้เครื่องมือช่วยสรุปโจทย์ด้านล่างเพื่อให้ประเมินราคาได้รวดเร็วที่สุด
           </p>
         </div>
       </section>
 
-      {/* LINE OA Contact */}
-      <section className="py-14 px-6">
-        <div className="max-w-md mx-auto text-center space-y-6">
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-5">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-              <span className="text-4xl">💬</span>
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-gray-800 mb-1.5">
-                LINE Official Account
-              </h2>
-              <p className="text-gray-500 text-sm">
-                กดปุ่มด้านล่างเพื่อเพิ่มเพื่อนและส่งรายละเอียดงาน
-              </p>
+      {/* Main 2-Column Section: Direct LINE Card + Interactive Brief Builder */}
+      <section className="py-12 sm:py-16 px-6">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: LINE OA Direct Card */}
+          <div className="lg:col-span-5 bg-white p-7 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 space-y-6">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-[#06C755]/10 text-[#06C755] rounded-2xl flex items-center justify-center shrink-0">
+                <LineIcon className="w-8 h-8" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  LINE Official Account
+                </h2>
+                <p className="text-xs text-slate-500">
+                  James Workspace Support
+                </p>
+              </div>
             </div>
 
             <div className="space-y-2.5">
-              <Link
+              <a
                 href={LINE_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="block w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-4 rounded-2xl transition text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                className="flex items-center justify-center gap-2 w-full bg-[#06C755] hover:bg-[#05b24c] text-white font-semibold py-4 rounded-2xl transition text-base shadow-lg shadow-emerald-600/20 hover:shadow-xl hover:-translate-y-0.5"
               >
-                แอดไลน์สั่งงาน 📱
-              </Link>
+                <LineIcon className="w-5 h-5" />
+                <span>เพิ่มเพื่อน / ทักแชท LINE</span>
+                <ExternalLinkIcon className="w-4 h-4 opacity-80" />
+              </a>
               <CopyLineButton url={LINE_URL} />
             </div>
 
-            <div className="pt-2 border-t border-gray-100 text-xs text-gray-500 space-y-1">
-              <p className="font-semibold text-gray-700">⏰ เวลาทำการ: ทุกวัน 09:00 - 22:00 น.</p>
-              <p className="text-gray-400">ตอบแชทไวภายใน 1-2 ชั่วโมง · ทักทิ้งไว้ได้ตลอด 24 ชม.</p>
+            <div className="pt-4 border-t border-slate-100 space-y-3 text-xs text-slate-600">
+              <div className="flex items-start gap-2.5">
+                <ClockIcon className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-slate-800">
+                    เวลาทำการ: ทุกวัน 09:00 – 22:00 น.
+                  </p>
+                  <p className="text-slate-500 mt-0.5">
+                    ตอบแชทไวภายใน 1–2 ชม. · ส่งรายละเอียดทิ้งไว้ได้ตลอด 24 ชม.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheckIcon className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-slate-800">
+                    ข้อมูลและไฟล์งานเป็นความลับ 100%
+                  </p>
+                  <p className="text-slate-500 mt-0.5">
+                    ดูแลข้อมูลทุกออเดอร์อย่างปลอดภัย ไม่เผยแพร่ตัวตนลูกค้า
+                  </p>
+                </div>
+              </div>
             </div>
+          </div>
+
+          {/* Right: Order Brief Builder */}
+          <div className="lg:col-span-7">
+            <OrderBriefBuilder lineUrl={LINE_URL} />
           </div>
         </div>
       </section>
 
-      {/* ขั้นตอนการสั่งงาน */}
-      <section className="py-14 px-6 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-gray-800 text-center mb-10">
-            ขั้นตอนการสั่งงานง่ายๆ 4 ขั้นตอน
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            {steps.map((step, i) => (
+      {/* 4-Step Process */}
+      <section className="py-14 px-6 bg-white border-y border-slate-200/70">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center space-y-1.5 mb-10">
+            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
+              How It Works
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+              ขั้นตอนการสั่งงาน 4 ขั้นตอน
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+            {steps.map((step) => (
               <div
-                key={i}
-                className="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 text-center space-y-3"
+                key={step.num}
+                className="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/70 space-y-2.5"
               >
-                <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto text-2xl">
-                  {step.icon}
-                </div>
-                <div className="text-xs text-blue-600 font-semibold">
-                  ขั้นตอนที่ {i + 1}
-                </div>
-                <h3 className="font-bold text-gray-800 text-sm">
-                  {step.title}
-                </h3>
-                <p className="text-gray-500 text-xs leading-relaxed">{step.desc}</p>
+                <span className="inline-block font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-lg">
+                  STEP {step.num}
+                </span>
+                <h3 className="font-bold text-slate-900 text-sm">{step.title}</h3>
+                <p className="text-slate-600 text-xs leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* Interactive Accordion FAQ */}
       <section className="py-14 px-6 flex-1">
         <div className="max-w-3xl mx-auto space-y-6">
-          <h2 className="text-2xl font-bold text-gray-800 text-center">
-            คำถามที่พบบ่อย (FAQ)
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="text-center space-y-1.5">
+            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">
+              FAQ
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+              คำถามที่พบบ่อย
+            </h2>
+          </div>
+
+          <div className="space-y-3">
             {faqs.map((item) => (
-              <div
+              <details
                 key={item.q}
-                className="bg-gray-50/70 p-5 rounded-2xl border border-gray-100 space-y-2"
+                className="group bg-white rounded-2xl border border-slate-200/80 shadow-xs open:border-blue-300 open:shadow-sm transition"
               >
-                <h3 className="font-bold text-gray-800 text-sm">{item.q}</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{item.a}</p>
-              </div>
+                <summary className="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-semibold text-sm text-slate-900">
+                  <span>{item.q}</span>
+                  <ChevronDownIcon className="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-blue-600" />
+                </summary>
+                <div className="px-5 pb-5 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100/80">
+                  <p className="pt-3">{item.a}</p>
+                </div>
+              </details>
             ))}
           </div>
         </div>

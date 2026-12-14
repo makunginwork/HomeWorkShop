@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 import type { Metadata } from "next";
+import { resolvePostCoverUrl } from "@/lib/media";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { ClockIcon, LineIcon } from "@/components/Icons";
 
-// ISR: แคชหน้ารายละเอียดบทความบน Edge CDN
 export const revalidate = 3600;
 
 export async function generateMetadata({
@@ -23,12 +24,15 @@ export async function generateMetadata({
     return { title: "ไม่พบบทความ" };
   }
 
+  const desc = post.content.slice(0, 160).replace(/\s+/g, " ").trim();
+
   return {
     title: post.title,
-    description: post.content.slice(0, 160).replace(/\n/g, " "),
+    description: desc,
     openGraph: {
+      type: "article",
       title: post.title,
-      description: post.content.slice(0, 160).replace(/\n/g, " "),
+      description: desc,
     },
   };
 }
@@ -48,17 +52,20 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  const coverUrl = resolvePostCoverUrl(post.id, post.coverImage, post.updatedAt);
+  const readMins = Math.max(1, Math.ceil(post.content.trim().length / 600));
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <Navbar />
 
-      {post.coverImage && (
-        <div className="w-full max-h-96 overflow-hidden bg-gray-100">
+      {coverUrl && (
+        <div className="w-full max-h-[420px] overflow-hidden bg-slate-100 border-b border-slate-200/70">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={post.coverImage}
+            src={coverUrl}
             alt={post.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover max-h-[420px]"
           />
         </div>
       )}
@@ -66,57 +73,70 @@ export default async function BlogPostPage({
       <article className="max-w-3xl mx-auto px-6 py-12 flex-1 w-full">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 text-sm text-blue-600 hover:underline mb-8"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline mb-8"
         >
           ← กลับไปหน้ารายการบทความ
         </Link>
 
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight mb-4">
           {post.title}
         </h1>
 
-        <p className="text-sm text-gray-400 mb-8">
-          เผยแพร่เมื่อ{" "}
-          {new Date(post.createdAt).toLocaleDateString("th-TH", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
+        <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-500 mb-8">
+          <time>
+            เผยแพร่เมื่อ{" "}
+            {new Date(post.createdAt).toLocaleDateString("th-TH", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })}
+          </time>
+          <span>·</span>
+          <span className="inline-flex items-center gap-1">
+            <ClockIcon className="w-4 h-4 text-slate-400" />
+            เวลาอ่านประมาณ {readMins} นาที
+          </span>
           {post.updatedAt.getTime() !== post.createdAt.getTime() && (
-            <span>
-              {" "}
-              · แก้ไขล่าสุด{" "}
-              {new Date(post.updatedAt).toLocaleDateString("th-TH", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </span>
+            <>
+              <span>·</span>
+              <span>
+                อัปเดต{" "}
+                {new Date(post.updatedAt).toLocaleDateString("th-TH", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            </>
           )}
-        </p>
+        </div>
 
-        <hr className="border-gray-100 mb-8" />
+        <hr className="border-slate-100 mb-8" />
 
-        <div className="prose prose-gray max-w-none">
-          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-base">
-            {post.content}
-          </p>
+        <div className="text-slate-700 leading-8 whitespace-pre-wrap text-base sm:text-[17px]">
+          {post.content}
         </div>
 
         {/* Bottom CTA */}
-        <div className="mt-12 bg-blue-50/70 border border-blue-100 rounded-2xl p-6 text-center space-y-3">
-          <p className="font-bold text-gray-800 text-base">
-            ต้องการผู้ช่วยทำงานเอกสาร Excel, Word หรือ SPSS?
-          </p>
-          <p className="text-xs text-gray-500">
-            ปรึกษาและประเมินราคาฟรีผ่าน LINE OA ตอบไว ส่งงานตรงเวลาครับ
-          </p>
-          <Link
-            href="/contact"
-            className="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-6 py-2.5 rounded-full transition shadow-sm"
-          >
-            💬 ทักแชทสอบถามเลย
-          </Link>
+        <div className="mt-14 bg-slate-950 text-white rounded-3xl p-7 sm:p-8 text-center space-y-3.5 relative overflow-hidden">
+          <div className="absolute inset-0 bg-grid-white pointer-events-none" />
+          <div className="relative space-y-3">
+            <p className="font-bold text-lg sm:text-xl">
+              ต้องการผู้ช่วยทำงานเอกสาร Excel, Word, SPSS หรือสไลด์ Canva?
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300">
+              ปรึกษาและประเมินราคาฟรีผ่าน LINE OA ตอบไว ส่งงานตรงเวลา ปลอดภัย 100%
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 bg-[#06C755] hover:bg-[#05b24c] text-white text-sm font-semibold px-7 py-3 rounded-xl transition shadow-sm"
+              >
+                <LineIcon className="w-4 h-4" />
+                <span>ทักแชทสอบถามเลย</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </article>
 
