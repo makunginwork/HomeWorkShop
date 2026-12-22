@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import AdminNav from "@/components/AdminNav";
+import { BRAND } from "@/lib/brand";
 import type {
   OrderWithCustomer,
   OrderStatus,
@@ -164,7 +165,7 @@ export default function AdminDashboard() {
   const copyLineMessage = async (order: OrderWithCustomer) => {
     const code = order.orderCode || order.id.slice(0, 8);
     const siteUrl = window.location.origin;
-    const text = `สวัสดีครับคุณ ${order.customer.displayName} 🙏\nร้าน James Workspace ได้บันทึกคิวงานของคุณเรียบร้อยแล้วครับ\n\n📝 ชื่องาน: ${order.title}\n🔑 รหัสติดตามงาน: ${code}\n🌐 เช็คสถานะงานคลิกได้เลย: ${siteUrl}/client?code=${encodeURIComponent(code)}\n\nขอบคุณที่ไว้วางใจใช้บริการครับ 😊`;
+    const text = `สวัสดีครับคุณ ${order.customer.displayName} 🙏\nร้าน ${BRAND.name} ได้บันทึกคิวงานของคุณเรียบร้อยแล้วครับ\n\n📝 ชื่องาน: ${order.title}\n🔑 รหัสติดตามงาน: ${code}\n🌐 เช็คสถานะงานคลิกได้เลย: ${siteUrl}/client?code=${encodeURIComponent(code)}\n\nขอบคุณที่ไว้วางใจใช้บริการครับ 😊`;
     try {
       await navigator.clipboard.writeText(text);
       showToast(`คัดลอกข้อความ + ลิงก์งาน ${code} แล้ว ส่งให้ลูกค้าใน LINE ได้เลย!`);
@@ -251,7 +252,7 @@ export default function AdminDashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50/70">
+    <div className="min-h-screen bg-[var(--paper)]">
       <AdminNav />
 
       {/* Toast Notification */}
@@ -270,7 +271,7 @@ export default function AdminDashboard() {
 
       <div className="p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--sheet)] p-6 rounded-2xl shadow-xs border border-[var(--rule)]">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
               <span>📋</span>

@@ -1,10 +1,13 @@
 import { ImageResponse } from "next/og";
+import { BRAND } from "@/lib/brand";
 
-export const alt = "James Workspace — Academic, Excel, Accounting, SPSS & Presentation Studio";
+export const alt = `${BRAND.name} — Academic, Excel, Accounting, SPSS & Presentation Studio`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
+  const host = BRAND.siteUrl.replace(/^https?:\/\//, "");
+
   return new ImageResponse(
     (
       <div
@@ -12,106 +15,138 @@ export default function OpenGraphImage() {
           height: "100%",
           width: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "64px 72px",
-          background: "linear-gradient(135deg, #0F172A 0%, #1E293B 45%, #1D4ED8 100%)",
-          color: "#FFFFFF",
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          position: "relative",
+          padding: "36px",
+          backgroundColor: "#F7F5F0",
+          color: "#161615",
+          fontFamily: "Georgia, serif",
         }}
       >
-        {/* Top Brand Row */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
-              style={{
-                width: "52px",
-                height: "52px",
-                borderRadius: "14px",
-                background: "linear-gradient(135deg, #3B82F6, #6366F1)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "26px",
-                fontWeight: 800,
-                boxShadow: "0 10px 25px rgba(59,130,246,0.4)",
-              }}
-            >
-              JW
-            </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-                James Workspace
-              </span>
-              <span style={{ fontSize: "15px", color: "#93C5FD" }}>
-                home-work-shop.vercel.app
-              </span>
-            </div>
-          </div>
-
+        {/* Outer Editorial Hairline Frame */}
+        <div
+          style={{
+            height: "100%",
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            padding: "48px 56px",
+            backgroundColor: "#FCFBF8",
+            border: "1.5px solid #161615",
+          }}
+        >
+          {/* Top Masthead Strip */}
           <div
             style={{
-              padding: "10px 20px",
-              borderRadius: "999px",
-              background: "rgba(16, 185, 129, 0.16)",
-              border: "1px solid rgba(52, 211, 153, 0.45)",
-              color: "#6EE7B7",
-              fontSize: "16px",
-              fontWeight: 600,
               display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingBottom: "24px",
+              borderBottom: "1px solid rgba(22, 22, 21, 0.22)",
             }}
           >
-            100% Confidential & On-Time
-          </div>
-        </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+              <div
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  backgroundColor: "#B83A2D",
+                }}
+              />
+              <span
+                style={{
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  letterSpacing: "-0.01em",
+                  color: "#161615",
+                }}
+              >
+                {BRAND.name}
+              </span>
+            </div>
 
-        {/* Center Headline */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "960px" }}>
+            <span
+              style={{
+                fontSize: "16px",
+                fontFamily: "monospace",
+                color: "#5C5852",
+                letterSpacing: "0.04em",
+              }}
+            >
+              {host}
+            </span>
+          </div>
+
+          {/* Center Calling Card Headline */}
           <div
             style={{
-              fontSize: "58px",
-              fontWeight: 800,
-              lineHeight: 1.12,
-              letterSpacing: "-0.03em",
               display: "flex",
               flexDirection: "column",
+              gap: "20px",
+              maxWidth: "960px",
             }}
           >
-            <span>Academic, Data &amp; Business</span>
-            <span style={{ color: "#60A5FA" }}>Documentation Studio</span>
-          </div>
-          <div style={{ fontSize: "24px", color: "#CBD5E1", lineHeight: 1.45, display: "flex" }}>
-            Excel Financial Models · Accounting · SPSS Research · Word Reports · Canva Pitch Decks
-          </div>
-        </div>
-
-        {/* Bottom Service Pills */}
-        <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
-          {[
-            "Excel (.xlsx)",
-            "SPSS (.sav)",
-            "Accounting & Finance",
-            "Word Reports (APA)",
-            "Canva & PPTX",
-            "24/7 Order Tracking",
-          ].map((tag) => (
             <div
-              key={tag}
               style={{
-                padding: "10px 20px",
-                borderRadius: "12px",
-                background: "rgba(255,255,255,0.08)",
-                border: "1px solid rgba(255,255,255,0.16)",
-                fontSize: "17px",
-                fontWeight: 600,
-                color: "#F8FAFC",
+                fontSize: "15px",
+                fontFamily: "monospace",
+                letterSpacing: "0.14em",
+                color: "#B83A2D",
+                textTransform: "uppercase",
                 display: "flex",
               }}
             >
-              {tag}
+              EDITORIAL DOCUMENTATION &amp; DATA ATELIER
             </div>
-          ))}
+            <div
+              style={{
+                fontSize: "60px",
+                fontWeight: 700,
+                lineHeight: 1.1,
+                letterSpacing: "-0.025em",
+                color: "#161615",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <span>Academic, Financial &amp;</span>
+              <span>Research Documentation.</span>
+            </div>
+            <div
+              style={{
+                fontSize: "22px",
+                fontFamily: "system-ui, sans-serif",
+                color: "#5C5852",
+                lineHeight: 1.45,
+                display: "flex",
+              }}
+            >
+              Excel Models · Accounting · SPSS Research · Word Reports (APA) · Pitch Decks
+            </div>
+          </div>
+
+          {/* Bottom Ledger Specification Footer */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingTop: "22px",
+              borderTop: "1px solid rgba(22, 22, 21, 0.22)",
+              fontFamily: "monospace",
+              fontSize: "15px",
+              color: "#5C5852",
+            }}
+          >
+            <div style={{ display: "flex", gap: "24px" }}>
+              <span>.XLSX</span>
+              <span>.SAV</span>
+              <span>.DOCX</span>
+              <span>.PPTX</span>
+            </div>
+            <div style={{ display: "flex", color: "#161615", fontWeight: 600 }}>
+              100% CONFIDENTIAL · ON-TIME DELIVERY
+            </div>
+          </div>
         </div>
       </div>
     ),

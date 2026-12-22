@@ -1,7 +1,9 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { ShieldCheckIcon } from "@/components/Icons";
 
 export default function AdminLogin() {
@@ -38,48 +40,59 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-950 flex flex-col items-center justify-center p-4">
-      <div className="absolute inset-0 bg-grid-white pointer-events-none" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[300px] bg-blue-600/20 blur-3xl rounded-full pointer-events-none" />
-
-      <div className="relative bg-white p-8 rounded-3xl shadow-2xl w-full max-w-sm border border-slate-200/80 space-y-6 animate-scale-up">
-        <div className="text-center space-y-2.5">
-          <div className="w-14 h-14 bg-gradient-to-br from-slate-900 to-blue-700 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-blue-900/20">
-            <ShieldCheckIcon className="w-7 h-7" />
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col items-center justify-center p-6">
+      <div className="bg-[var(--sheet)] p-8 rounded-[3px] w-full max-w-sm border border-[var(--rule-strong)] space-y-6 animate-scale-up">
+        <div className="border-b border-[var(--rule)] pb-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="font-ledger text-[11px] text-[var(--accent)]">
+              ระบบจัดการหลังบ้าน
+            </span>
+            <div className="w-8 h-8 bg-[var(--paper-subtle)] border border-[var(--rule)] text-[var(--ink)] rounded-[2px] flex items-center justify-center">
+              <ShieldCheckIcon className="w-4 h-4" />
+            </div>
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-              Admin Studio
+            <h1 className="font-editorial text-2xl font-bold text-[var(--ink)] tracking-tight">
+              {BRAND.name}
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              เข้าสู่ระบบจัดการร้าน James Workspace
+            <p className="text-xs text-[var(--ink-muted)] mt-1">
+              ยืนยันตัวตนผู้ดูแลเพื่อเข้าสู่ระบบจัดการคิวงานและคลังผลงาน
             </p>
           </div>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              required
-              autoFocus
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="กรอกรหัสผ่านผู้ดูแลระบบ"
-              className="w-full bg-slate-50 border border-slate-200 focus:bg-white rounded-xl py-3.5 pl-4 pr-14 text-sm text-center focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 outline-none transition"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((s) => !s)}
-              aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-semibold px-1.5 py-1 rounded cursor-pointer"
+          <div className="space-y-1.5">
+            <label
+              htmlFor="admin-password"
+              className="block text-xs font-semibold text-[var(--ink)]"
             >
-              {showPassword ? "ซ่อน" : "ดู"}
-            </button>
+              รหัสผ่านผู้ดูแลระบบ
+            </label>
+            <div className="relative">
+              <input
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoFocus
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="กรอกรหัสผ่าน"
+                className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] py-3 pl-3.5 pr-14 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)] text-xs font-medium px-2 py-1 rounded-[2px] cursor-pointer"
+              >
+                {showPassword ? "ซ่อน" : "ดู"}
+              </button>
+            </div>
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl p-3 text-center">
+            <div className="bg-[#FDF2F1] border border-[var(--accent)] text-[var(--accent)] text-xs rounded-[3px] p-3">
               {error}
             </div>
           )}
@@ -87,16 +100,16 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl transition shadow-sm cursor-pointer"
+            className="w-full bg-[var(--ink)] hover:bg-[#2a2a28] disabled:opacity-60 text-[var(--paper)] font-semibold py-3 rounded-[3px] text-sm transition cursor-pointer"
           >
             {isLoading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบผู้ดูแล"}
           </button>
         </form>
 
-        <div className="pt-3 border-t border-slate-100 text-center">
+        <div className="pt-4 border-t border-[var(--rule)] text-center">
           <Link
             href="/"
-            className="text-xs text-slate-500 hover:text-blue-600 transition font-semibold"
+            className="font-ledger text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] transition"
           >
             ← กลับสู่หน้าหลักเว็บไซต์
           </Link>

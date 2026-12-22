@@ -2,19 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import { Review } from "@/types";
-import { CloseIcon, StarIcon } from "@/components/Icons";
+import { CheckIcon, CloseIcon, StarIcon } from "@/components/Icons";
 
 type Props = {
   initialReviews?: Review[];
 };
-
-const AVATAR_GRADIENTS = [
-  "from-blue-500 to-indigo-600",
-  "from-emerald-500 to-teal-600",
-  "from-violet-500 to-purple-600",
-  "from-amber-500 to-orange-600",
-  "from-rose-500 to-pink-600",
-];
 
 export default function CustomerReviews({ initialReviews }: Props) {
   const [reviews, setReviews] = useState<Review[]>(initialReviews ?? []);
@@ -129,30 +121,37 @@ export default function CustomerReviews({ initialReviews }: Props) {
 
   return (
     <div className="space-y-8">
-      {/* Header & Rating Summary */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
-        <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex flex-col items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
-            <span className="text-3xl font-extrabold leading-none font-mono">
+      {/* Header & Rating Summary Ledger */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[var(--sheet)] p-6 sm:p-8 rounded-[3px] border border-[var(--rule-strong)]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+          <div className="flex items-baseline gap-2 sm:pr-6 sm:border-r sm:border-[var(--rule)] shrink-0">
+            <span className="font-ledger text-4xl sm:text-5xl font-semibold text-[var(--ink)] leading-none">
               {averageRating}
             </span>
-            <span className="text-[10px] text-blue-100 mt-1">จาก 5.0</span>
+            <span className="font-ledger text-xs text-[var(--ink-faint)]">
+              / 5.0
+            </span>
           </div>
+
           <div className="space-y-1.5">
-            <div className="flex items-center justify-center sm:justify-start gap-1 text-amber-400">
+            <div className="flex items-center gap-1 text-[#9A6B21]">
               {[1, 2, 3, 4, 5].map((i) => (
                 <StarIcon
                   key={i}
-                  className="w-5 h-5"
+                  className="w-4 h-4"
                   filled={i <= Math.round(Number(averageRating))}
                 />
               ))}
             </div>
-            <p className="text-base font-bold text-slate-900">
-              ความพึงพอใจจากลูกค้าที่ใช้บริการจริง
+            <p className="text-sm sm:text-base font-semibold text-[var(--ink)]">
+              คะแนนความพึงพอใจเฉลี่ยจากผู้ใช้งานจริง
             </p>
-            <p className="text-xs text-slate-500">
-              รวบรวมจาก {reviews.length} รีวิว · เปิดให้เขียนรีวิวตรงไปตรงมา
+            <p className="text-xs text-[var(--ink-muted)]">
+              บันทึกทั้งหมด{" "}
+              <span className="font-ledger font-medium text-[var(--ink)]">
+                {reviews.length}
+              </span>{" "}
+              รายการ · เปิดให้เขียนรีวิวตรงไปตรงมา
             </p>
           </div>
         </div>
@@ -160,21 +159,24 @@ export default function CustomerReviews({ initialReviews }: Props) {
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl text-sm transition shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] font-medium px-5 py-3 rounded-[3px] text-xs sm:text-sm transition shrink-0 self-start md:self-auto cursor-pointer"
         >
-          <span>{showForm ? "ปิดแบบฟอร์มรีวิว" : "✍️ เขียนรีวิว / ให้คะแนน"}</span>
+          {showForm ? "ปิดแบบฟอร์มรีวิว" : "เขียนรีวิว / ให้คะแนน"}
         </button>
       </div>
 
-      {/* Review Form */}
+      {/* Review Form Slip */}
       {showForm && (
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-lg animate-scale-up">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+        <div className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule-strong)] p-6 sm:p-8 animate-scale-up">
+          <div className="flex items-start justify-between border-b border-[var(--rule)] pb-4 mb-6">
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                เขียนรีวิวความประทับใจ
+              <p className="font-ledger text-[11px] tracking-[0.12em] text-[var(--accent)]">
+                REVIEW SLIP
+              </p>
+              <h3 className="font-editorial text-xl font-bold text-[var(--ink)] mt-1">
+                บันทึกความเห็นหลังใช้บริการ
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--ink-muted)] mt-1">
                 ความคิดเห็นของคุณช่วยให้เราพัฒนาคุณภาพงานให้ดียิ่งขึ้น
               </p>
             </div>
@@ -182,22 +184,28 @@ export default function CustomerReviews({ initialReviews }: Props) {
               type="button"
               onClick={() => setShowForm(false)}
               aria-label="ปิดฟอร์ม"
-              className="text-slate-400 hover:text-slate-700 w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center transition"
+              className="text-[var(--ink-faint)] hover:text-[var(--ink)] w-9 h-9 rounded-[3px] border border-transparent hover:border-[var(--rule)] flex items-center justify-center transition cursor-pointer"
             >
               <CloseIcon className="w-5 h-5" />
             </button>
           </div>
 
           {submitSuccess ? (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-6 rounded-2xl text-center space-y-2">
-              <p className="text-3xl">🎉</p>
-              <h4 className="font-bold text-base">ขอบคุณสำหรับรีวิวของคุณ!</h4>
-              <p className="text-xs text-emerald-700">
-                รีวิวของคุณถูกบันทึกและแสดงผลบนเว็บไซต์เรียบร้อยแล้ว
-              </p>
+            <div className="bg-[var(--paper-subtle)] border border-[var(--rule-strong)] p-6 rounded-[3px] flex items-start gap-3">
+              <span className="w-6 h-6 rounded-[2px] bg-[var(--ink)] text-[var(--paper)] flex items-center justify-center shrink-0 mt-0.5">
+                <CheckIcon className="w-3.5 h-3.5" />
+              </span>
+              <div className="space-y-1">
+                <h4 className="font-semibold text-sm text-[var(--ink)]">
+                  บันทึกความคิดเห็นเรียบร้อยแล้ว
+                </h4>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  ขอบคุณสำหรับรีวิวของคุณ ข้อความถูกแสดงผลบนหน้าเว็บไซต์เรียบร้อยแล้ว
+                </p>
+              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {/* Honeypot */}
               <input
                 type="text"
@@ -211,10 +219,10 @@ export default function CustomerReviews({ initialReviews }: Props) {
 
               {/* Star Rating Picker */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-2">
-                  ให้คะแนนความพึงพอใจ *
+                <label className="block text-xs font-medium text-[var(--ink)] mb-2">
+                  คะแนนความพึงพอใจ *
                 </label>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
@@ -223,27 +231,27 @@ export default function CustomerReviews({ initialReviews }: Props) {
                       onMouseEnter={() => setHoverRating(star)}
                       onMouseLeave={() => setHoverRating(0)}
                       aria-label={`ให้ ${star} ดาว`}
-                      className="p-1 transition transform hover:scale-110 focus:outline-none cursor-pointer"
+                      className="p-1 transition focus:outline-none cursor-pointer"
                     >
                       <StarIcon
-                        className={`w-7 h-7 ${
+                        className={`w-6 h-6 ${
                           (hoverRating || rating) >= star
-                            ? "text-amber-400"
-                            : "text-slate-200"
+                            ? "text-[#9A6B21]"
+                            : "text-[var(--rule-strong)]"
                         }`}
                         filled={(hoverRating || rating) >= star}
                       />
                     </button>
                   ))}
-                  <span className="text-sm font-semibold text-slate-700 ml-2">
-                    {rating} / 5 ดาว
+                  <span className="font-ledger text-xs font-medium text-[var(--ink-muted)] ml-2">
+                    {rating}.0 / 5.0
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
                     ชื่อที่ใช้แสดง (นามแฝงได้) *
                   </label>
                   <input
@@ -253,11 +261,11 @@ export default function CustomerReviews({ initialReviews }: Props) {
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
                     placeholder="เช่น น้องมิ้นท์, คุณเอก, นักศึกษาบัญชี"
-                    className="w-full bg-slate-50 border border-slate-200 focus:bg-white rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition"
+                    className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
                     ชื่อ LINE / รหัสอ้างอิง (ไม่แสดงบนหน้าเว็บ)
                   </label>
                   <input
@@ -266,13 +274,13 @@ export default function CustomerReviews({ initialReviews }: Props) {
                     value={lineUid}
                     onChange={(e) => setLineUid(e.target.value)}
                     placeholder="ไม่บังคับ — เก็บเป็นความลับเฉพาะแอดมิน"
-                    className="w-full bg-slate-50 border border-slate-200 focus:bg-white rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition"
+                    className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
                   ความคิดเห็น / ประสบการณ์การใช้บริการ *
                 </label>
                 <textarea
@@ -281,13 +289,13 @@ export default function CustomerReviews({ initialReviews }: Props) {
                   maxLength={1000}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="บอกเล่าความประทับใจ เช่น งานละเอียดตรงบรีฟ ส่งไว อธิบายเข้าใจง่าย..."
-                  className="w-full bg-slate-50 border border-slate-200 focus:bg-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition resize-none"
+                  placeholder="บอกเล่าความประทับใจ เช่น งานละเอียดตรงบรีฟ ส่งตรงเวลา อธิบายเข้าใจง่าย..."
+                  className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] px-3.5 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition resize-none"
                 />
               </div>
 
               {formError && (
-                <div className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl p-3">
+                <div className="bg-[#B83A2D]/8 border border-[#B83A2D]/40 text-[var(--accent)] text-xs rounded-[3px] p-3">
                   {formError}
                 </div>
               )}
@@ -296,16 +304,16 @@ export default function CustomerReviews({ initialReviews }: Props) {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition"
+                  className="px-5 py-2.5 rounded-[3px] text-xs sm:text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] border border-transparent hover:border-[var(--rule)] transition cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition shadow-sm cursor-pointer"
+                  className="bg-[var(--ink)] hover:bg-[#2a2a28] disabled:opacity-60 text-[var(--paper)] font-medium px-6 py-2.5 rounded-[3px] text-xs sm:text-sm transition cursor-pointer"
                 >
-                  {isSubmitting ? "กำลังบันทึก..." : "ส่งรีวิว"}
+                  {isSubmitting ? "กำลังบันทึก..." : "บันทึกรีวิว"}
                 </button>
               </div>
             </form>
@@ -313,52 +321,53 @@ export default function CustomerReviews({ initialReviews }: Props) {
         </div>
       )}
 
-      {/* Review Cards */}
+      {/* Editorial Quote Slips */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4 animate-pulse"
+              className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] p-6 space-y-4 opacity-70"
             >
-              <div className="h-4 w-24 bg-slate-200 rounded" />
+              <div className="h-3 w-24 bg-[var(--paper-subtle)]" />
               <div className="space-y-2">
-                <div className="h-3 w-full bg-slate-100 rounded" />
-                <div className="h-3 w-4/5 bg-slate-100 rounded" />
+                <div className="h-3 w-full bg-[var(--paper-subtle)]" />
+                <div className="h-3 w-4/5 bg-[var(--paper-subtle)]" />
               </div>
-              <div className="h-8 w-32 bg-slate-100 rounded-full" />
+              <div className="h-3 w-32 bg-[var(--paper-subtle)]" />
             </div>
           ))}
         </div>
       ) : reviews.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-2">
-          <p className="font-semibold text-slate-800">ยังไม่มีรีวิวในขณะนี้</p>
-          <p className="text-xs text-slate-500">
-            มาเป็นคนแรกที่แบ่งปันความประทับใจให้เรากันครับ
+        <div className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] p-10 text-center space-y-2">
+          <p className="font-semibold text-[var(--ink)]">ยังไม่มีรีวิวในขณะนี้</p>
+          <p className="text-xs text-[var(--ink-muted)]">
+            มาเป็นคนแรกที่แบ่งปันประสบการณ์การใช้บริการให้เราได้ครับ
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {reviews.map((rev, idx) => {
             const initial = rev.authorName.trim().charAt(0).toUpperCase() || "U";
-            const grad = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length];
+            const slipNumber = String(idx + 1).padStart(2, "0");
+
             return (
               <article
                 key={rev.id}
-                className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs hover:shadow-md hover:border-blue-200/80 transition flex flex-col justify-between gap-4"
+                className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] hover:border-[var(--rule-strong)] p-6 transition flex flex-col justify-between gap-5"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-0.5 text-amber-400">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--rule)]">
+                    <div className="flex items-center gap-0.5 text-[#9A6B21]">
                       {[1, 2, 3, 4, 5].map((s) => (
                         <StarIcon
                           key={s}
-                          className="w-4 h-4"
+                          className="w-3.5 h-3.5"
                           filled={s <= rev.rating}
                         />
                       ))}
                     </div>
-                    <time className="text-[11px] text-slate-400">
+                    <time className="font-ledger text-[11px] text-[var(--ink-faint)]">
                       {new Date(rev.createdAt).toLocaleDateString("th-TH", {
                         day: "numeric",
                         month: "short",
@@ -366,25 +375,29 @@ export default function CustomerReviews({ initialReviews }: Props) {
                       })}
                     </time>
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+
+                  <p className="text-sm text-[var(--ink)] leading-[1.85] whitespace-pre-line">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
-                  <div
-                    className={`w-9 h-9 rounded-full bg-gradient-to-br ${grad} text-white font-bold text-xs flex items-center justify-center shrink-0`}
-                  >
-                    {initial}
+                <div className="flex items-center justify-between gap-3 pt-4 border-t border-[var(--rule)]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-8 h-8 rounded-[2px] bg-[var(--paper)] border border-[var(--rule-strong)] text-[var(--ink)] font-ledger font-semibold text-xs flex items-center justify-center shrink-0">
+                      {initial}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[var(--ink)] truncate">
+                        {rev.authorName}
+                      </p>
+                      <p className="text-[11px] text-[var(--ink-faint)]">
+                        ลูกค้าผู้ใช้บริการจริง
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">
-                      {rev.authorName}
-                    </p>
-                    <p className="text-[11px] text-emerald-600 font-medium">
-                      ลูกค้าผู้ใช้บริการจริง
-                    </p>
-                  </div>
+                  <span className="font-ledger text-[10px] text-[var(--ink-faint)] shrink-0">
+                    #{slipNumber}
+                  </span>
                 </div>
               </article>
             );

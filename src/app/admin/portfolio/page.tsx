@@ -500,7 +500,7 @@ export default function AdminPortfolioPage() {
   // Render
   // ============================================================
   return (
-    <div className="min-h-screen bg-gray-50/60">
+    <div className="min-h-screen bg-[var(--paper)]">
       <AdminNav />
 
       {toast && (
@@ -518,7 +518,7 @@ export default function AdminPortfolioPage() {
 
       <div className="p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--sheet)] p-6 rounded-2xl shadow-xs border border-[var(--rule)]">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
               <span>📸</span>

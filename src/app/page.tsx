@@ -1,89 +1,93 @@
 import Link from "next/link";
 import prisma from "@/lib/db";
+import { BRAND } from "@/lib/brand";
 import { resolvePortfolioCoverUrl, resolvePortfolioImageUrl } from "@/lib/media";
 import CustomerReviews from "@/components/CustomerReviews";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {
   ArrowRightIcon,
-  BoltIcon,
-  FolderIcon,
+  ArrowUpRightIcon,
   LineIcon,
-  PackageIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
+  SearchIcon,
 } from "@/components/Icons";
 
 // ISR: แคชหน้าเว็บล่วงหน้าบน Edge CDN 1 ชม. (และอัปเดตทันทีผ่าน On-Demand Revalidation)
 export const revalidate = 3600;
 
-const defaultServices = [
-  { icon: "📗", name: "งานคำนวณและแบบจำลอง Excel", slug: "excel-models", format: "Excel .xlsx ผูกสูตร" },
-  { icon: "📊", name: "การบัญชีและการเงิน", slug: "accounting", format: "สมุดรายวัน · งบการเงิน" },
-  { icon: "📑", name: "แผนธุรกิจและการตลาด", slug: "business-plan", format: "BMC · 7Ps · แผนธุรกิจ" },
-  { icon: "📈", name: "สถิติและการวิจัย SPSS", slug: "spss-research", format: "SPSS .sav · แปลผลวิจัย" },
-  { icon: "📄", name: "รายงานและสารสนเทศ", slug: "reports", format: "Word .docx · จัดเล่ม APA" },
-  { icon: "🎨", name: "งานนำเสนอ & Canva", slug: "presentation", format: "PowerPoint · Canva Deck" },
-  { icon: "⚙️", name: "วิศวกรรมและวิชาคำนวณ", slug: "engineering", format: "โมเดลทดสอบ · คำนวณแล็บ" },
-  { icon: "⚖️", name: "กฎหมายธุรกิจและการบัญชี", slug: "law", format: "Mind Map สรุปกฎหมาย" },
-  { icon: "✏️", name: "แบบฝึกหัดและใบงาน", slug: "assignments", format: "วิธีทำละเอียด · ข้อสอบแล็บ" },
-];
-
-const formatMap: Record<string, string> = {
-  "excel-models": "Excel .xlsx ผูกสูตร",
-  accounting: "สมุดรายวัน · งบการเงิน",
-  "business-plan": "BMC · 7Ps · แผนธุรกิจ",
-  "spss-research": "SPSS .sav · แปลผลวิจัย",
-  reports: "Word .docx · จัดเล่ม APA",
-  presentation: "PowerPoint · Canva Deck",
-  engineering: "โมเดลทดสอบ · คำนวณแล็บ",
-  law: "Mind Map สรุปกฎหมาย",
-  assignments: "วิธีทำละเอียด · ข้อสอบแล็บ",
+type ServiceMeta = {
+  code: string;
+  format: string;
 };
 
-const deliverables = [
-  {
-    href: "/portfolio/excel-models",
-    icon: "📗",
-    title: "Excel (.xlsx)",
-    desc: "ผูกสูตรอัตโนมัติ, CVP, จุดคุ้มทุน, งบประมาณ, กราฟวิเคราะห์",
-    accent: "from-emerald-50 to-white border-emerald-200/70 hover:border-emerald-400 text-emerald-700",
-  },
-  {
-    href: "/portfolio/reports",
-    icon: "📘",
-    title: "Word (.docx)",
-    desc: "รายงานวิชาการ, สารบัญอัตโนมัติ, อ้างอิง APA 7th จัดหน้าเป๊ะ",
-    accent: "from-blue-50 to-white border-blue-200/70 hover:border-blue-400 text-blue-700",
-  },
-  {
-    href: "/portfolio/presentation",
-    icon: "🎨",
-    title: "Canva / PPTX",
-    desc: "สไลด์นำเสนอฝึกงาน, โครงงานธุรกิจ, Pitch Deck ดีไซน์ทันสมัย",
-    accent: "from-violet-50 to-white border-violet-200/70 hover:border-violet-400 text-violet-700",
-  },
-  {
-    href: "/portfolio/spss-research",
-    icon: "📈",
-    title: "SPSS (.sav)",
-    desc: "รันสถิติ, Cronbach, t-test, ANOVA, Regression พร้อมบทแปลผล",
-    accent: "from-amber-50 to-white border-amber-200/70 hover:border-amber-400 text-amber-700",
-  },
-  {
-    href: "/portfolio/assignments",
-    icon: "✏️",
-    title: "ใบงาน & แบบฝึกหัด",
-    desc: "แสดงวิธีทำละเอียดทุกขั้นตอน, ดิจิทัลลอจิก, ฐานข้อมูล, ข้อสอบแล็บ",
-    accent: "from-rose-50 to-white border-rose-200/70 hover:border-rose-400 text-rose-700",
-  },
+const SERVICE_META: Record<string, ServiceMeta> = {
+  "excel-models": { code: "XLSX", format: "ผูกสูตรอัตโนมัติ · CVP · จุดคุ้มทุน · กราฟวิเคราะห์" },
+  accounting: { code: "ACC", format: "สมุดรายวัน · งบการเงิน · บัญชีต้นทุน · ปิดบัญชี" },
+  "business-plan": { code: "BMC", format: "แผนธุรกิจ · Business Model Canvas · การตลาด 7Ps" },
+  "spss-research": { code: "SPSS", format: "ไฟล์ .sav · Cronbach · t-test · ANOVA · บทแปลผล" },
+  reports: { code: "DOCX", format: "รายงานวิชาการ · สารบัญอัตโนมัติ · อ้างอิง APA 7th" },
+  presentation: { code: "DECK", format: "สไลด์นำเสนอ PowerPoint · Canva · Pitch Deck" },
+  engineering: { code: "ENG", format: "โมเดลคำนวณ · วิเคราะห์แล็บ · วิศวกรรมและดิจิทัล" },
+  law: { code: "LAW", format: "สรุปกฎหมายธุรกิจและการบัญชี · ผังความคิด" },
+  assignments: { code: "TASK", format: "ใบงาน · แบบฝึกหัดแสดงวิธีทำละเอียดทุกขั้นตอน" },
+};
+
+const defaultServices = [
+  { name: "งานคำนวณและแบบจำลอง Excel", slug: "excel-models" },
+  { name: "การบัญชีและการเงิน", slug: "accounting" },
+  { name: "แผนธุรกิจและการตลาด", slug: "business-plan" },
+  { name: "สถิติและการวิจัย SPSS", slug: "spss-research" },
+  { name: "รายงานและสารสนเทศ", slug: "reports" },
+  { name: "งานนำเสนอ & Canva", slug: "presentation" },
+  { name: "วิศวกรรมและวิชาคำนวณ", slug: "engineering" },
+  { name: "กฎหมายธุรกิจและการบัญชี", slug: "law" },
+  { name: "แบบฝึกหัดและใบงาน", slug: "assignments" },
+];
+
+const quickFormats = [
+  { href: "/portfolio/excel-models", code: "XLSX", label: "Excel ผูกสูตร" },
+  { href: "/portfolio/reports", code: "DOCX", label: "Word รายงาน APA" },
+  { href: "/portfolio/spss-research", code: "SPSS", label: "สถิติวิจัย .sav" },
+  { href: "/portfolio/presentation", code: "DECK", label: "Canva & สไลด์" },
+  { href: "/portfolio/assignments", code: "TASK", label: "ใบงานคำนวณ" },
 ];
 
 const workflowSteps = [
-  { num: "01", title: "ส่งโจทย์ทาง LINE", desc: "แจ้งรายละเอียด ไฟล์แนบ และวันกำหนดส่ง ประเมินราคาฟรี" },
-  { num: "02", title: "ยืนยันคิวงาน", desc: "ตกลงขอบเขตชัดเจน รับรหัสติดตามงาน (HW-XXXX) ทันที" },
-  { num: "03", title: "ติดตามแบบเรียลไทม์", desc: "เช็คความคืบหน้าได้ตลอด 24 ชม. ผ่านหน้าเช็คสถานะงาน" },
-  { num: "04", title: "ตรวจรับ & ดาวน์โหลด", desc: "ตรวจงานให้เรียบร้อยตามบรีฟ พร้อมส่งไฟล์ฉบับสมบูรณ์" },
+  {
+    num: "01",
+    title: "ส่งโจทย์และกำหนดส่งทาง LINE",
+    desc: "แนบรายละเอียดโจทย์ ไฟล์อ้างอิง หรือเกณฑ์ให้คะแนน ทีมงานประเมินขอบเขตและแจ้งราคาชัดเจนก่อนเริ่มงาน ไม่มีค่าใช้จ่ายล่วงหน้า",
+  },
+  {
+    num: "02",
+    title: "ยืนยันคิวและออกรหัสติดตามงาน",
+    desc: "เมื่อตกลงขอบเขตเรียบร้อย ระบบจะออกรหัสคิวงานเฉพาะ (HW-XXXX) เพื่อให้คุณตรวจสอบสถานะและวันส่งมอบได้ทันที",
+  },
+  {
+    num: "03",
+    title: "จัดทำและตรวจทานตามมาตรฐาน",
+    desc: "ผูกสูตรคำนวณ จัดหน้าเอกสารตามรูปแบบวิชาการ และตรวจสอบความถูกต้องครบถ้วนก่อนส่งมอบทุกไฟล์",
+  },
+  {
+    num: "04",
+    title: "ตรวจรับไฟล์ฉบับสมบูรณ์และปรับแก้ตามบรีฟ",
+    desc: "ส่งมอบไฟล์ต้นฉบับที่แก้ไขต่อได้ครบชุด พร้อมดูแลปรับแก้ไขเพิ่มเติมตามขอบเขตที่ตกลงไว้จนเรียบร้อย",
+  },
+];
+
+const studioStandards = [
+  {
+    label: "ตรงเวลาตามคิว",
+    detail: "วางแผนส่งมอบชัดเจน รองรับงานด่วนตามตารางคิวจริง พร้อมหน้าเช็คสถานะ 24 ชม.",
+  },
+  {
+    label: "ตรวจสอบก่อนส่ง",
+    detail: "เช็คสูตรคำนวณ หน่วยบัญชี รูปแบบอ้างอิง APA 7th และการจัดหน้าทุกครั้งก่อนส่งไฟล์",
+  },
+  {
+    label: "ความลับลูกค้า 100%",
+    detail: "ไม่เผยแพร่ชื่อ-นามสกุล สถาบัน หรือไฟล์ข้อมูลส่วนตัวของลูกค้าในหน้าเว็บหรือภายนอก",
+  },
 ];
 
 async function getHomeData() {
@@ -137,14 +141,28 @@ export default async function HomePage() {
 
   const displayServices =
     categories.length > 0
-      ? categories.map((c) => ({
-          icon: c.icon || "📁",
-          name: c.name,
-          slug: c.slug,
-          format: formatMap[c.slug] || "ตัวอย่างผลงานจริง",
-          count: c._count.portfolios,
-        }))
-      : defaultServices.map((s) => ({ ...s, count: 0 }));
+      ? categories.map((c, idx) => {
+          const meta = SERVICE_META[c.slug];
+          return {
+            index: String(idx + 1).padStart(2, "0"),
+            code: meta?.code || "WORK",
+            name: c.name,
+            slug: c.slug,
+            format: meta?.format || "ตัวอย่างผลงานจริงแยกตามหมวดหมู่",
+            count: c._count.portfolios,
+          };
+        })
+      : defaultServices.map((s, idx) => {
+          const meta = SERVICE_META[s.slug];
+          return {
+            index: String(idx + 1).padStart(2, "0"),
+            code: meta?.code || "WORK",
+            name: s.name,
+            slug: s.slug,
+            format: meta?.format || "ตัวอย่างผลงานจริง",
+            count: 0,
+          };
+        });
 
   const initialReviews = rawReviews.map((r) => ({
     ...r,
@@ -160,273 +178,408 @@ export default async function HomePage() {
       : "5.0";
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
       <Navbar />
 
-      {/* ===== 1. Hero Section ===== */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-blue-50/40 to-white border-b border-slate-100">
-        <div className="absolute inset-0 bg-grid-slate pointer-events-none" />
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-blue-500/10 blur-3xl rounded-full pointer-events-none" />
-
-        <div className="relative max-w-5xl mx-auto px-6 pt-16 pb-14 sm:pt-24 sm:pb-20 text-center space-y-7">
-          <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur border border-blue-200/80 text-blue-700 text-xs font-semibold px-4 py-1.5 rounded-full shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>เปิดรับคิวงานทุกสาขา · ประเมินราคาฟรี · ความลับ 100%</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-            ยกระดับทุกงานเอกสารและข้อมูล
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 mt-1">
-              ด้วยมาตรฐานระดับมืออาชีพ
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            รับทำรายงานวิชาการ Excel ผูกสูตรคำนวณ งบการเงิน บัญชี วิจัยสถิติ SPSS
-            และสไลด์นำเสนอ Canva ครบวงจร ส่งงานตรงเวลา ตรวจเช็คสถานะออนไลน์ได้ตลอด 24 ชม.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/contact"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#06C755] hover:bg-[#05b24c] text-white px-7 py-3.5 rounded-2xl text-sm sm:text-base font-semibold transition shadow-lg shadow-emerald-600/20 hover:shadow-xl hover:-translate-y-0.5"
-            >
-              <LineIcon className="w-5 h-5" />
-              <span>สั่งงาน / ปรึกษาฟรีทาง LINE</span>
-            </Link>
-            <Link
-              href="/portfolio"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-7 py-3.5 rounded-2xl text-sm sm:text-base font-semibold transition shadow-sm hover:-translate-y-0.5"
-            >
-              <FolderIcon className="w-4 h-4" />
-              <span>ดูตัวอย่างผลงาน</span>
-            </Link>
-            <Link
-              href="/client"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold border border-slate-200 transition shadow-xs"
-            >
-              <PackageIcon className="w-4 h-4 text-blue-600" />
-              <span>เช็คสถานะงาน</span>
-            </Link>
-          </div>
-
-          {/* Trust Metrics Bar */}
-          <div className="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
-            {[
-              { value: `${displayServices.length} หมวด`, label: "ครอบคลุมทุกสาขาวิชา" },
-              { value: `${avgRating} / 5.0`, label: `จากรีวิวจริง (${initialReviews.length})` },
-              { value: "100%", label: "รักษาความลับลูกค้า" },
-              { value: "24 ชม.", label: "เช็คสถานะงานออนไลน์" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="bg-white/85 backdrop-blur rounded-2xl border border-slate-200/75 px-4 py-3.5 shadow-xs"
-              >
-                <p className="text-lg sm:text-xl font-extrabold text-slate-900">
-                  {stat.value}
+      {/* ===== 1. Asymmetric 12-Col Split Hero ===== */}
+      <section className="border-b border-[var(--rule-strong)]">
+        <div className="max-w-6xl mx-auto px-6 py-12 sm:py-18 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0 items-start">
+            {/* Left 7 Cols: Editorial Statement */}
+            <div className="lg:col-span-7 lg:pr-12 space-y-6">
+              <div className="flex items-center gap-2.5">
+                <span className="w-2 h-2 bg-[var(--accent)] shrink-0" aria-hidden="true" />
+                <p className="font-ledger text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                  {BRAND.tagline}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">{stat.label}</p>
               </div>
+
+              <h1 className="font-editorial text-3xl sm:text-5xl lg:text-[50px] font-bold text-[var(--ink)] leading-[1.24] tracking-tight">
+                งานเอกสารวิชาการและชุดข้อมูลธุรกิจ ที่ทำด้วยความละเอียดของคนทำงานจริง
+              </h1>
+
+              <p className="text-base text-[var(--ink-muted)] max-w-xl leading-[1.85]">
+                รับทำรายงานวิชาการตามมาตรฐาน APA โมเดล Excel ผูกสูตรคำนวณ งบการเงินบัญชี
+                วิเคราะห์สถิติวิจัย SPSS และสไลด์นำเสนอ ตรวจทานก่อนส่งมอบทุกไฟล์
+                พร้อมรหัสติดตามสถานะงานออนไลน์ตลอด 24 ชม.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-2.5 bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] px-6 py-3.5 rounded-[3px] text-sm font-medium transition"
+                >
+                  <LineIcon className="w-4 h-4 text-[var(--line-brand)]" />
+                  <span>ส่งโจทย์ประเมินราคาทาง LINE</span>
+                </Link>
+                <Link
+                  href="/portfolio"
+                  className="inline-flex items-center justify-center gap-2 bg-transparent hover:bg-[var(--paper-subtle)] text-[var(--ink)] border border-[var(--rule-strong)] px-6 py-3.5 rounded-[3px] text-sm font-medium transition"
+                >
+                  <span>ดูแฟ้มตัวอย่างงาน</span>
+                  <ArrowUpRightIcon className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right 5 Cols: Studio Specification Sheet */}
+            <div className="lg:col-span-5 lg:border-l lg:border-[var(--rule)] lg:pl-10">
+              <div className="bg-[var(--sheet)] border border-[var(--rule-strong)] rounded-[3px]">
+                <div className="px-5 py-3 border-b border-[var(--rule-strong)] flex items-center justify-between gap-2 bg-[var(--paper-subtle)]/50">
+                  <span className="font-ledger text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                    ข้อมูลสตูดิโอ / SPEC SHEET
+                  </span>
+                  <span className="font-ledger text-[11px] text-[var(--ink)] font-medium">
+                    {BRAND.name}
+                  </span>
+                </div>
+
+                <dl className="divide-y divide-[var(--rule)] text-xs sm:text-[13px]">
+                  <div className="px-5 py-3.5 grid grid-cols-12 gap-2 items-baseline">
+                    <dt className="col-span-5 text-[var(--ink-faint)]">ไฟล์ส่งมอบหลัก</dt>
+                    <dd className="col-span-7 font-ledger text-[var(--ink)] text-right">
+                      .XLSX · .SAV · .DOCX · .PPTX
+                    </dd>
+                  </div>
+                  <div className="px-5 py-3.5 grid grid-cols-12 gap-2 items-baseline">
+                    <dt className="col-span-5 text-[var(--ink-faint)]">คะแนนรีวิวจริง</dt>
+                    <dd className="col-span-7 text-right">
+                      <span className="font-ledger font-semibold text-[var(--ink)]">
+                        {avgRating} / 5.0
+                      </span>
+                      <span className="text-[var(--ink-faint)] ml-1.5 font-ledger">
+                        ({initialReviews.length} รีวิว)
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="px-5 py-3.5 grid grid-cols-12 gap-2 items-baseline">
+                    <dt className="col-span-5 text-[var(--ink-faint)]">ขอบเขตบริการ</dt>
+                    <dd className="col-span-7 text-right text-[var(--ink)]">
+                      <span className="font-ledger font-semibold">
+                        {String(displayServices.length).padStart(2, "0")}
+                      </span>{" "}
+                      หมวดวิชา · ประเมินราคาฟรี
+                    </dd>
+                  </div>
+                  <div className="px-5 py-3.5 grid grid-cols-12 gap-2 items-baseline">
+                    <dt className="col-span-5 text-[var(--ink-faint)]">การเก็บความลับ</dt>
+                    <dd className="col-span-7 text-right text-[var(--ink)]">
+                      100% ไม่เผยแพร่ชื่อลูกค้า
+                    </dd>
+                  </div>
+                  <div className="px-5 py-3.5 grid grid-cols-12 gap-2 items-baseline">
+                    <dt className="col-span-5 text-[var(--ink-faint)]">เวลาทำการ</dt>
+                    <dd className="col-span-7 text-right font-ledger text-[var(--ink)]">
+                      {BRAND.hours}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* Quick HW-XXXX Tracking Form */}
+                <form
+                  action="/client"
+                  method="GET"
+                  className="p-5 bg-[var(--paper-subtle)]/60 border-t border-[var(--rule)] space-y-2.5"
+                >
+                  <label
+                    htmlFor="hero-track-code"
+                    className="flex items-center justify-between text-xs font-medium text-[var(--ink)]"
+                  >
+                    <span>เช็คสถานะงานด้วยรหัสคิว</span>
+                    <span className="font-ledger text-[10px] text-[var(--ink-faint)]">
+                      HW-XXXX
+                    </span>
+                  </label>
+                  <div className="flex items-stretch gap-2">
+                    <div className="relative flex-1">
+                      <SearchIcon className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="hero-track-code"
+                        name="code"
+                        type="text"
+                        placeholder="กรอกรหัส เช่น HW-1042"
+                        className="w-full bg-[var(--sheet)] border border-[var(--rule-strong)] rounded-[3px] pl-9 pr-3 py-2 font-ledger text-xs text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--ink)]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] px-4 py-2 rounded-[3px] text-xs font-medium transition shrink-0 cursor-pointer"
+                    >
+                      เช็คงาน
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== 2. Numbered Service Ledger Table (01..09) ===== */}
+      <section className="py-16 sm:py-24 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[var(--rule-strong)]">
+            <div className="space-y-2">
+              <p className="font-ledger text-[11px] tracking-[0.14em] text-[var(--accent)]">
+                01 — สารบัญบริการ
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-tight">
+                ขอบเขตงานที่รับจัดทำทั้งหมด
+              </h2>
+            </div>
+            <p className="text-sm text-[var(--ink-muted)] max-w-md leading-relaxed">
+              รองรับทั้งระดับมัธยม มหาวิทยาลัย ฝึกงาน และเอกสารธุรกิจ คลิกเลือกหมวดเพื่อดูตัวอย่างไฟล์และโครงสร้างงานจริง
+            </p>
+          </div>
+
+          {/* Quick Format Index Strip */}
+          <div className="py-4 border-b border-[var(--rule)] flex items-center gap-x-5 gap-y-2 flex-wrap text-xs">
+            <span className="font-ledger text-[11px] text-[var(--ink-faint)] uppercase tracking-wider">
+              เลือกตามชนิดไฟล์:
+            </span>
+            {quickFormats.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] hover:text-[var(--ink)] transition group"
+              >
+                <span className="font-ledger text-[10px] px-1.5 py-0.5 bg-[var(--sheet)] border border-[var(--rule)] rounded-[2px] text-[var(--ink)] group-hover:border-[var(--ink)] transition">
+                  {item.code}
+                </span>
+                <span className="underline-offset-4 group-hover:underline">
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          {/* Ledger Column Headers (Desktop) */}
+          <div className="hidden md:grid grid-cols-12 py-3 border-b border-[var(--rule-strong)] font-ledger text-[11px] tracking-[0.08em] text-[var(--ink-faint)]">
+            <span className="col-span-2">ลำดับ / รหัสไฟล์</span>
+            <span className="col-span-4">หมวดบริการ</span>
+            <span className="col-span-4">รายละเอียดและรูปแบบส่งมอบ</span>
+            <span className="col-span-2 text-right">แฟ้มตัวอย่าง</span>
+          </div>
+
+          {/* 01..09 Horizontal Hairline Rows */}
+          <div className="divide-y divide-[var(--rule)] border-b border-[var(--rule-strong)]">
+            {displayServices.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/portfolio/${s.slug}`}
+                className="group grid grid-cols-12 items-baseline gap-y-1.5 gap-x-4 py-5 px-2 -mx-2 hover:bg-[var(--sheet)] transition"
+              >
+                <div className="col-span-4 md:col-span-2 flex items-center gap-2 font-ledger text-xs">
+                  <span className="text-[var(--ink-faint)]">{s.index}</span>
+                  <span className="px-1.5 py-0.5 border border-[var(--rule)] bg-[var(--sheet)] text-[10px] text-[var(--ink)] rounded-[2px] group-hover:border-[var(--ink)] transition">
+                    {s.code}
+                  </span>
+                </div>
+
+                <div className="col-span-8 md:col-span-4">
+                  <h3 className="text-sm sm:text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition leading-snug">
+                    {s.name}
+                  </h3>
+                </div>
+
+                <div className="col-span-8 md:col-span-4 text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
+                  {s.format}
+                </div>
+
+                <div className="col-span-4 md:col-span-2 flex items-center justify-end gap-1.5 font-ledger text-xs text-[var(--ink-muted)] group-hover:text-[var(--ink)] transition">
+                  <span>{s.count > 0 ? `${s.count} ผลงาน` : "ดูหมวดนี้"}</span>
+                  <ArrowUpRightIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===== 2. บริการทั้งหมด + แยกตามโปรแกรม ===== */}
-      <section className="py-16 sm:py-20 px-6">
-        <div className="max-w-6xl mx-auto space-y-14">
-          <div>
-            <div className="text-center space-y-2 mb-10">
-              <span className="inline-block text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full uppercase tracking-wider">
-                Services &amp; Categories
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900">
-                บริการที่รับทำทั้งหมด
-              </h2>
-              <p className="text-slate-500 text-sm max-w-xl mx-auto">
-                เลือกดูหมวดหมู่งานที่ต้องการ รองรับทั้งระดับมัธยม มหาวิทยาลัย ฝึกงาน และเอกสารธุรกิจ
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {displayServices.map((s) => (
-                <Link
-                  key={s.slug}
-                  href={`/portfolio/${s.slug}`}
-                  className="group bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-lg hover:shadow-blue-900/5 hover:border-blue-300 hover:-translate-y-0.5 transition flex flex-col justify-between gap-3 relative"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:bg-blue-50 transition duration-200">
-                      {s.icon}
-                    </span>
-                    {s.count > 0 && (
-                      <span className="text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-0.5 rounded-full">
-                        {s.count} ผลงาน
-                      </span>
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition leading-snug">
-                      {s.name}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1">{s.format}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Software Deliverables */}
-          <div className="pt-10 border-t border-slate-100">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-              <div>
-                <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">
-                  Deliverables
-                </span>
-                <h3 className="text-2xl font-bold text-slate-900 mt-0.5">
-                  เลือกดูตามโปรแกรมและรูปแบบไฟล์
-                </h3>
-              </div>
-              <Link
-                href="/portfolio"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
-              >
-                <span>ดูทุกหมวดหมู่</span>
-                <ArrowRightIcon className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              {deliverables.map((d) => (
-                <Link
-                  key={d.href}
-                  href={d.href}
-                  className={`group bg-gradient-to-b ${d.accent} p-5 rounded-2xl border transition hover:shadow-md hover:-translate-y-0.5 flex flex-col justify-between gap-3`}
-                >
-                  <div className="space-y-2">
-                    <span className="text-3xl block">{d.icon}</span>
-                    <p className="text-sm font-bold text-slate-900">{d.title}</p>
-                    <p className="text-xs text-slate-600 leading-relaxed">{d.desc}</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold">
-                    <span>ดูตัวอย่าง</span>
-                    <ArrowRightIcon className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== 3. ผลงานล่าสุด ===== */}
-      <section className="py-16 sm:py-20 px-6 bg-slate-50 border-y border-slate-200/70">
+      {/* ===== 3. Exhibition Plate Portfolio Showcase ===== */}
+      <section className="py-16 sm:py-24 px-6 bg-[var(--paper-subtle)] border-y border-[var(--rule)]">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                Featured Showcase
-              </span>
-              <h2 className="text-3xl font-bold text-slate-900 mt-1">
-                ตัวอย่างผลงานล่าสุด
-              </h2>
-              <p className="text-sm text-slate-500 mt-1">
-                ผลงานจริงที่จัดทำและส่งมอบ คลิกเพื่อเปิดดูภาพขยายและรายละเอียดครบถ้วน
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-10 border-b border-[var(--rule-strong)]">
+            <div className="space-y-2">
+              <p className="font-ledger text-[11px] tracking-[0.14em] text-[var(--accent)]">
+                02 — แฟ้มผลงานคัดสรร
               </p>
+              <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-tight">
+                ตัวอย่างผลงานที่จัดทำและส่งมอบจริง
+              </h2>
             </div>
             <Link
               href="/portfolio"
-              className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-semibold transition shadow-xs self-start sm:self-auto"
+              className="inline-flex items-center gap-2 bg-[var(--sheet)] hover:bg-[var(--ink)] hover:text-[var(--paper)] text-[var(--ink)] border border-[var(--rule-strong)] px-4 py-2.5 rounded-[3px] text-xs font-medium transition self-start sm:self-auto"
             >
-              <span>ดูผลงานทั้งหมด</span>
+              <span>เปิดดูคลังผลงานทั้งหมด</span>
               <ArrowRightIcon className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {latestWorks.length === 0 ? (
-            <div className="text-center py-14 bg-white rounded-3xl border border-slate-200/80 max-w-lg mx-auto p-8 shadow-xs space-y-3">
-              <span className="text-4xl block">✨</span>
-              <p className="text-slate-900 font-bold text-base">
-                พร้อมรับจัดทำงานทุกสาขาวิชา
+            <div className="bg-[var(--sheet)] border border-[var(--rule-strong)] rounded-[3px] p-8 sm:p-12 max-w-2xl space-y-4">
+              <p className="font-ledger text-xs text-[var(--ink-faint)]">
+                ARCHIVE / READY FOR COMMISSION
               </p>
-              <p className="text-slate-500 text-xs leading-relaxed">
-                เลือกหมวดบริการด้านบน หรือส่งโจทย์เข้ามาปรึกษาและประเมินราคาฟรีทาง LINE ได้ทันทีครับ
+              <p className="font-editorial text-xl font-bold text-[var(--ink)]">
+                พร้อมรับจัดทำงานทุกสาขาวิชาและเอกสารธุรกิจ
+              </p>
+              <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                เลือกดูรายละเอียดแต่ละหมวดในสารบัญด้านบน หรือส่งไฟล์โจทย์เข้ามาปรึกษาและประเมินราคาฟรีทาง LINE ได้ทันที
               </p>
               <div className="pt-2">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 bg-[#06C755] hover:bg-[#05b24c] text-white font-semibold px-6 py-2.5 rounded-xl text-xs transition shadow-sm"
+                  className="inline-flex items-center gap-2 bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] font-medium px-5 py-2.5 rounded-[3px] text-xs transition"
                 >
-                  <LineIcon className="w-4 h-4" />
-                  <span>สอบถามหรือสั่งงานผ่าน LINE</span>
+                  <LineIcon className="w-4 h-4 text-[var(--line-brand)]" />
+                  <span>สอบถามหรือสั่งงานทาง LINE</span>
                 </Link>
               </div>
             </div>
+          ) : latestWorks.length === 1 ? (
+            /* Single Featured Exhibition Plate (12-col Asymmetric Frame) */
+            (() => {
+              const item = latestWorks[0];
+              const thumbUrl =
+                resolvePortfolioCoverUrl(item.id, item.imageUrl, item.updatedAt) ||
+                (item.images[0]
+                  ? resolvePortfolioImageUrl(item.images[0].id, item.images[0].imageUrl)
+                  : null);
+              const slideCount = item._count.images;
+              const code = SERVICE_META[item.category.slug]?.code || "WORK";
+
+              return (
+                <Link
+                  href={`/portfolio/${item.category.slug}`}
+                  className="group grid grid-cols-1 lg:grid-cols-12 bg-[var(--sheet)] border border-[var(--rule-strong)] rounded-[3px] overflow-hidden hover:border-[var(--ink)] transition"
+                >
+                  <div className="lg:col-span-7 aspect-[16/10] bg-[#161615] overflow-hidden relative">
+                    {thumbUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={thumbUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-[var(--paper)] flex flex-col items-center justify-center gap-1">
+                        <span className="font-ledger text-2xl font-semibold text-[var(--ink)]">
+                          01 / {code}
+                        </span>
+                        <span className="text-xs text-[var(--ink-muted)]">
+                          {item.category.name}
+                        </span>
+                      </div>
+                    )}
+                    {slideCount > 1 && (
+                      <span className="absolute top-3 right-3 bg-[var(--ink)]/90 text-[var(--paper)] font-ledger text-[11px] px-2.5 py-1 rounded-[2px]">
+                        {slideCount} แผ่นงาน
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-[var(--rule)]">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 font-ledger text-[11px] text-[var(--ink-faint)]">
+                        <span className="text-[var(--accent)] font-medium">
+                          PLATE 01 · {code}
+                        </span>
+                        <span>{item.category.name}</span>
+                      </div>
+                      <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[var(--ink)] group-hover:text-[var(--accent)] transition leading-snug">
+                        {item.title}
+                      </h3>
+                      {item.description && (
+                        <p className="text-sm text-[var(--ink-muted)] leading-[1.8] line-clamp-4">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="pt-4 border-t border-[var(--rule)] flex items-center justify-between text-xs">
+                      <span className="font-ledger text-[var(--ink-faint)]">
+                        {slideCount > 0 ? `${slideCount} ภาพตัวอย่างในแฟ้ม` : "เปิดดูรายละเอียด"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition">
+                        <span>เปิดตรวจแผ่นงาน</span>
+                        <ArrowUpRightIcon className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })()
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {latestWorks.map((item) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {latestWorks.map((item, idx) => {
                 const thumbUrl =
                   resolvePortfolioCoverUrl(item.id, item.imageUrl, item.updatedAt) ||
                   (item.images[0]
                     ? resolvePortfolioImageUrl(item.images[0].id, item.images[0].imageUrl)
                     : null);
                 const slideCount = item._count.images;
+                const code = SERVICE_META[item.category.slug]?.code || "WORK";
+                const plateNum = String(idx + 1).padStart(2, "0");
 
                 return (
                   <Link
                     key={item.id}
                     href={`/portfolio/${item.category.slug}`}
-                    className="group bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col"
+                    className="group bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] hover:border-[var(--ink)] transition overflow-hidden flex flex-col"
                   >
-                    <div className="aspect-[16/10] overflow-hidden bg-slate-900 relative">
+                    <div className="aspect-[16/10] overflow-hidden bg-[#161615] relative">
                       {thumbUrl ? (
-                        <>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={thumbUrl}
-                            alt={item.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
-                        </>
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={thumbUrl}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+                          loading="lazy"
+                        />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col items-center justify-center gap-2">
-                          <span className="text-5xl">{item.category.icon || "📁"}</span>
-                          <span className="text-xs text-slate-500 font-medium">
+                        <div className="w-full h-full bg-[var(--paper)] flex flex-col items-center justify-center gap-1">
+                          <span className="font-ledger text-xl font-semibold text-[var(--ink)]">
+                            {plateNum} / {code}
+                          </span>
+                          <span className="text-xs text-[var(--ink-muted)]">
                             {item.category.name}
                           </span>
                         </div>
                       )}
 
                       {slideCount > 1 && (
-                        <span className="absolute top-3 right-3 bg-slate-950/75 backdrop-blur text-white text-[11px] font-semibold px-2.5 py-1 rounded-full border border-white/15">
+                        <span className="absolute top-3 right-3 bg-[var(--ink)]/90 text-[var(--paper)] font-ledger text-[11px] px-2.5 py-0.5 rounded-[2px]">
                           {slideCount} รูป
                         </span>
                       )}
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="p-5 border-t border-[var(--rule)] flex-1 flex flex-col justify-between gap-4">
                       <div className="space-y-2">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full">
-                          <span>{item.category.icon}</span>
-                          <span>{item.category.name}</span>
-                        </span>
-                        <h3 className="font-bold text-slate-900 text-sm sm:text-base group-hover:text-blue-600 transition line-clamp-2 leading-snug">
+                        <div className="flex items-center justify-between gap-2 font-ledger text-[11px] text-[var(--ink-faint)]">
+                          <span>
+                            {plateNum} / {code}
+                          </span>
+                          <span className="truncate">{item.category.name}</span>
+                        </div>
+                        <h3 className="font-semibold text-[var(--ink)] text-sm sm:text-base group-hover:text-[var(--accent)] transition line-clamp-2 leading-snug">
                           {item.title}
                         </h3>
                         {item.description && (
-                          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-[var(--ink-muted)] line-clamp-2 leading-relaxed">
                             {item.description}
                           </p>
                         )}
                       </div>
 
-                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span className="text-slate-400">คลิกเปิดดูในแกลเลอรี</span>
-                        <span className="inline-flex items-center gap-1 text-blue-600 font-semibold group-hover:gap-1.5 transition-all">
+                      <div className="pt-3 border-t border-[var(--rule)] flex items-center justify-between text-xs">
+                        <span className="text-[var(--ink-faint)]">เปิดดูในแกลเลอรี</span>
+                        <span className="inline-flex items-center gap-1 text-[var(--ink)] font-medium group-hover:text-[var(--accent)] transition">
                           <span>ดูรายละเอียด</span>
-                          <ArrowRightIcon className="w-3.5 h-3.5" />
+                          <ArrowUpRightIcon className="w-3.5 h-3.5" />
                         </span>
                       </div>
                     </div>
@@ -438,77 +591,55 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== 4. จุดเด่น + ขั้นตอนการสั่งงาน ===== */}
-      <section className="py-16 sm:py-20 px-6">
-        <div className="max-w-6xl mx-auto space-y-16">
-          <div>
-            <div className="text-center space-y-2 mb-10">
-              <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                Why Choose Us
-              </span>
-              <h2 className="text-3xl font-bold text-slate-900">
-                มาตรฐานการทำงานที่คุณวางใจได้
+      {/* ===== 4. Sticky Split Workflow & Standards ===== */}
+      <section className="py-16 sm:py-24 px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          {/* Left 4 Cols Sticky */}
+          <div className="lg:col-span-4 lg:sticky lg:top-24 self-start space-y-6">
+            <div className="space-y-2.5">
+              <p className="font-ledger text-[11px] tracking-[0.14em] text-[var(--accent)]">
+                03 — มาตรฐานและขั้นตอน
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-[1.28]">
+                วิธีทำงานที่ชัดเจน ตั้งแต่รับโจทย์จนส่งไฟล์
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  Icon: BoltIcon,
-                  tone: "bg-amber-50 text-amber-600 border-amber-100",
-                  title: "ตรงเวลา รับงานด่วนได้",
-                  desc: "วางแผนคิวงานเป็นระบบ ส่งมอบตรงกำหนดทุกออเดอร์ พร้อมรหัสเช็คสถานะออนไลน์ตลอด 24 ชม.",
-                },
-                {
-                  Icon: SparklesIcon,
-                  tone: "bg-blue-50 text-blue-600 border-blue-100",
-                  title: "ละเอียด ถูกต้องตามหลักวิชาการ",
-                  desc: "จัดรูปเล่มและคำนวณสูตรอย่างประณีต ตรวจทานก่อนส่งมอบทุกครั้ง ปรับแก้ได้ตามบรีฟที่ตกลง",
-                },
-                {
-                  Icon: ShieldCheckIcon,
-                  tone: "bg-emerald-50 text-emerald-600 border-emerald-100",
-                  title: "ปลอดภัย เป็นความลับ 100%",
-                  desc: "ไม่เปิดเผยชื่อ-นามสกุล สถาบัน หรือไฟล์ข้อมูลส่วนตัวของลูกค้าในหน้าเว็บไซต์หรือภายนอก",
-                },
-              ].map(({ Icon, tone, title, desc }) => (
-                <div
-                  key={title}
-                  className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition space-y-4"
-                >
-                  <div
-                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${tone}`}
-                  >
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-bold text-slate-900 text-lg">{title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+            <div className="divide-y divide-[var(--rule)] border-t border-[var(--rule-strong)] pt-1">
+              {studioStandards.map((item) => (
+                <div key={item.label} className="py-3.5 space-y-1">
+                  <p className="text-xs font-semibold text-[var(--ink)]">
+                    {item.label}
+                  </p>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    {item.detail}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* 4-Step Process */}
-          <div className="bg-slate-50 rounded-3xl border border-slate-200/80 p-7 sm:p-10">
-            <div className="text-center space-y-1.5 mb-8">
-              <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">
-                Simple Workflow
-              </span>
-              <h3 className="text-2xl font-bold text-slate-900">
-                สั่งงานง่ายๆ ใน 4 ขั้นตอน
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {workflowSteps.map((st) => (
+          {/* Right 8 Cols Numbered Editorial List (01-04) */}
+          <div className="lg:col-span-8">
+            <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule-strong)]">
+              {workflowSteps.map((step) => (
                 <div
-                  key={st.num}
-                  className="bg-white rounded-2xl border border-slate-200/70 p-5 space-y-2.5 shadow-xs"
+                  key={step.num}
+                  className="py-7 sm:py-8 grid grid-cols-12 gap-4 items-baseline"
                 >
-                  <span className="inline-block font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
-                    STEP {st.num}
-                  </span>
-                  <h4 className="font-bold text-slate-900 text-sm">{st.title}</h4>
-                  <p className="text-xs text-slate-500 leading-relaxed">{st.desc}</p>
+                  <div className="col-span-2 sm:col-span-2">
+                    <span className="font-ledger text-xl sm:text-2xl font-semibold text-[var(--accent)]">
+                      {step.num}
+                    </span>
+                  </div>
+                  <div className="col-span-10 sm:col-span-10 space-y-2">
+                    <h3 className="text-base sm:text-lg font-semibold text-[var(--ink)]">
+                      {step.title}
+                    </h3>
+                    <p className="text-sm text-[var(--ink-muted)] leading-[1.85]">
+                      {step.desc}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -516,18 +647,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== 5. รีวิวจากลูกค้าจริง (SSR Hydrated) ===== */}
-      <section className="py-16 sm:py-20 px-6 bg-slate-50/80 border-t border-slate-200/70">
+      {/* ===== 5. Customer Reviews (SSR Hydrated) ===== */}
+      <section className="py-16 sm:py-24 px-6 bg-[var(--paper-subtle)]/70 border-t border-[var(--rule)]">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center space-y-2 mb-10">
-            <span className="inline-block text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-              Customer Reviews
-            </span>
-            <h2 className="text-3xl font-bold text-slate-900">
-              รีวิวและความประทับใจจากลูกค้า
-            </h2>
-            <p className="text-slate-500 text-sm max-w-xl mx-auto">
-              เสียงตอบรับจริงจากผู้ที่ไว้วางใจให้ James Workspace ดูแลงาน
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-10 border-b border-[var(--rule-strong)]">
+            <div className="space-y-2">
+              <p className="font-ledger text-[11px] tracking-[0.14em] text-[var(--accent)]">
+                04 — บันทึกเสียงตอบรับ
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-tight">
+                ความคิดเห็นจากลูกค้าที่ใช้บริการจริง
+              </h2>
+            </div>
+            <p className="text-sm text-[var(--ink-muted)] max-w-md">
+              เสียงตอบรับตรงไปตรงมาจากผู้ที่ไว้วางใจให้ {BRAND.name} ดูแลงานเอกสารและชุดข้อมูล
             </p>
           </div>
 
@@ -535,34 +668,39 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ===== 6. Dark Premium CTA ===== */}
-      <section className="relative overflow-hidden py-16 sm:py-20 px-6 bg-slate-950 text-white">
-        <div className="absolute inset-0 bg-grid-white pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[260px] bg-blue-600/25 blur-3xl rounded-full pointer-events-none" />
+      {/* ===== 6. Double-Ruled Direct Inquiry Strip ===== */}
+      <section className="py-16 sm:py-20 px-6 bg-[var(--paper)]">
+        <div className="max-w-6xl mx-auto border-y-2 border-[var(--ink)] py-2">
+          <div className="border-y border-[var(--rule)] py-10 sm:py-12 px-2 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="space-y-3 max-w-2xl">
+              <p className="font-ledger text-[11px] tracking-[0.14em] text-[var(--accent)]">
+                05 — เริ่มต้นส่งโจทย์
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--ink)] leading-snug">
+                มีโจทย์งานหรือกำหนดส่งที่ต้องการให้ช่วยดูแลใช่ไหม?
+              </h2>
+              <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                ส่งรายละเอียดและไฟล์แนบมาประเมินราคาฟรีก่อนได้เลย ไม่มีค่าใช้จ่ายล่วงหน้า
+                พร้อมแบบฟอร์มสรุปโจทย์หน้าติดต่อที่ช่วยให้คุยจบไว
+              </p>
+            </div>
 
-        <div className="relative max-w-3xl mx-auto text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-            มีโจทย์งานหรือกำหนดส่งที่เร่งด่วนใช่ไหม?
-          </h2>
-          <p className="text-slate-300 text-base max-w-xl mx-auto leading-relaxed">
-            ทักมาส่งรายละเอียดและปรึกษาประเมินราคาฟรีก่อนได้เลย ไม่มีค่าใช้จ่ายล่วงหน้า
-            พร้อมเครื่องมือช่วยสรุปโจทย์ให้คุยจบไว
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/contact"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#06C755] hover:bg-[#05b24c] text-white font-bold px-8 py-4 rounded-2xl text-base transition shadow-xl shadow-emerald-950/50 hover:-translate-y-0.5"
-            >
-              <LineIcon className="w-5 h-5" />
-              <span>แอดไลน์สั่งงาน / ประเมินราคาฟรี</span>
-            </Link>
-            <Link
-              href="/portfolio"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold px-7 py-4 rounded-2xl text-base transition"
-            >
-              <span>ดูตัวอย่างงานเพิ่มเติม</span>
-              <ArrowRightIcon className="w-4 h-4" />
-            </Link>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2.5 bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] font-medium px-6 py-3.5 rounded-[3px] text-sm transition"
+              >
+                <LineIcon className="w-4 h-4 text-[var(--line-brand)]" />
+                <span>ส่งโจทย์ทาง LINE</span>
+              </Link>
+              <Link
+                href="/portfolio"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--sheet)] hover:bg-[var(--paper-subtle)] border border-[var(--rule-strong)] text-[var(--ink)] font-medium px-6 py-3.5 rounded-[3px] text-sm transition"
+              >
+                <span>ดูตัวอย่างงาน</span>
+                <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

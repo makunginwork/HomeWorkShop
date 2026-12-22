@@ -1,29 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { Prompt } from "next/font/google";
+import { Anuphan, Noto_Serif_Thai, JetBrains_Mono } from "next/font/google";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
-const prompt = Prompt({
-  weight: ["300", "400", "500", "600", "700"],
+const anuphan = Anuphan({
+  weight: ["400", "500", "600"],
   subsets: ["thai", "latin"],
-  variable: "--font-prompt",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://home-work-shop.vercel.app"
-).replace(/\/$/, "");
+const notoSerifThai = Noto_Serif_Thai({
+  weight: ["600", "700"],
+  subsets: ["thai", "latin"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
-  themeColor: "#2563EB",
+  themeColor: "#F7F5F0",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(BRAND.siteUrl),
   title: {
-    default: "James Workspace | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร",
-    template: "%s | James Workspace",
+    default: `${BRAND.name} | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร`,
+    template: `%s | ${BRAND.name}`,
   },
   description:
     "บริการรับทำงานเอกสารวิชาการ รายงาน Word จัดรูปเล่ม APA, Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS (.sav) และสไลด์ Canva ส่งตรงเวลา ปรึกษาประเมินราคาฟรี รักษาความลับ 100%",
@@ -34,7 +45,8 @@ export const metadata: Metadata = {
     "รับทำบัญชี",
     "รับทำแผนธุรกิจ",
     "รับทำสไลด์ Canva",
-    "James Workspace",
+    BRAND.name,
+    BRAND.slug,
   ],
   alternates: {
     canonical: "/",
@@ -42,15 +54,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "th_TH",
-    url: SITE_URL,
-    siteName: "James Workspace",
-    title: "James Workspace | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร",
+    url: BRAND.siteUrl,
+    siteName: BRAND.name,
+    title: `${BRAND.name} | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร`,
     description:
       "รับทำงานเอกสาร รายงานวิชาการ Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS และสไลด์ Canva ส่งตรงเวลา ปลอดภัย เป็นความลับ 100%",
   },
   twitter: {
     card: "summary_large_image",
-    title: "James Workspace | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva",
+    title: `${BRAND.name} | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva`,
     description:
       "รับทำงานเอกสารวิชาการ Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS และสไลด์ Canva ส่งตรงเวลา ปลอดภัย 100%",
   },
@@ -63,8 +75,8 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  name: "James Workspace",
-  url: SITE_URL,
+  name: BRAND.name,
+  url: BRAND.siteUrl,
   description:
     "บริการรับทำงานเอกสารวิชาการ Excel ผูกสูตร บัญชีและการเงิน วิเคราะห์สถิติ SPSS แผนธุรกิจ และออกแบบสไลด์ Canva",
   areaServed: "TH",
@@ -72,7 +84,7 @@ const jsonLd = {
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",
-    url: `${SITE_URL}/contact`,
+    url: `${BRAND.siteUrl}/contact`,
     availableLanguage: ["Thai"],
   },
 };
@@ -83,8 +95,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className={prompt.variable}>
-      <body className="font-sans antialiased bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+    <html
+      lang="th"
+      className={`${anuphan.variable} ${notoSerifThai.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="font-sans antialiased bg-[var(--paper)] text-[var(--ink)] min-h-screen flex flex-col selection:bg-[#161615] selection:text-[#F7F5F0]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

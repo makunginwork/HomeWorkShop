@@ -3,8 +3,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CopyLineButton from "@/components/CopyLineButton";
 import OrderBriefBuilder from "@/components/OrderBriefBuilder";
+import { BRAND } from "@/lib/brand";
 import {
-  ChevronDownIcon,
   ClockIcon,
   ExternalLinkIcon,
   LineIcon,
@@ -13,17 +13,30 @@ import {
 
 export const metadata: Metadata = {
   title: "ติดต่อสั่งงาน & ประเมินราคาฟรี",
-  description:
-    "ช่องทางติดต่อสั่งงานผ่าน LINE OA, เครื่องมือช่วยสรุปโจทย์ประเมินราคาฟรี, ขั้นตอนการสั่งงาน และคำถามที่พบบ่อย",
+  description: `ช่องทางติดต่อสั่งงาน ${BRAND.name} ผ่าน LINE OA, แบบฟอร์มช่วยสรุปโจทย์ประเมินราคาฟรี, ขั้นตอนการสั่งงาน และคำถามที่พบบ่อย`,
 };
 
-const LINE_URL = "https://lin.ee/SX2Ndnk";
-
 const steps = [
-  { num: "01", title: "ทักแชทส่งโจทย์", desc: "ส่งไฟล์โจทย์ รายละเอียดงาน และวันกำหนดส่งทาง LINE" },
-  { num: "02", title: "ประเมินราคาฟรี", desc: "แจ้งราคาและระยะเวลาชัดเจน ชำระมัดจำเพื่อยืนยันคิวงาน" },
-  { num: "03", title: "ติดตามสถานะ 24 ชม.", desc: "รับรหัส HW-XXXX เช็คความคืบหน้าได้ตลอดเวลาผ่านหน้าเว็บ" },
-  { num: "04", title: "ตรวจรับไฟล์งาน", desc: "ตรวจสอบความเรียบร้อย ชำระส่วนที่เหลือ และรับลิงก์ดาวน์โหลด" },
+  {
+    num: "01",
+    title: "ทักแชทส่งโจทย์",
+    desc: "ส่งไฟล์โจทย์ รายละเอียดงาน และวันกำหนดส่งทาง LINE OA",
+  },
+  {
+    num: "02",
+    title: "ประเมินราคาฟรี",
+    desc: "แจ้งราคาและระยะเวลาชัดเจน ชำระมัดจำเพื่อยืนยันคิวงาน",
+  },
+  {
+    num: "03",
+    title: "ติดตามสถานะ 24 ชม.",
+    desc: "รับรหัส HW-XXXX เช็คความคืบหน้าได้ตลอดเวลาผ่านหน้าเว็บ",
+  },
+  {
+    num: "04",
+    title: "ตรวจรับไฟล์งาน",
+    desc: "ตรวจสอบความเรียบร้อย ชำระส่วนที่เหลือ และรับลิงก์ดาวน์โหลด",
+  },
 ];
 
 const faqs = [
@@ -51,144 +64,197 @@ const faqs = [
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-slate-50/40 flex flex-col">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
       <Navbar />
 
-      {/* Header */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-slate-50/40 border-b border-slate-200/70 py-14 px-6">
-        <div className="absolute inset-0 bg-grid-slate pointer-events-none" />
-        <div className="relative max-w-4xl mx-auto text-center space-y-3.5">
-          <div className="inline-flex items-center gap-2 bg-white border border-emerald-200 text-emerald-700 text-xs font-semibold px-4 py-1.5 rounded-full shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>ปรึกษาและประเมินราคาฟรี ไม่มีค่าใช้จ่ายล่วงหน้า</span>
+      {/* Editorial Split Header */}
+      <section className="border-b border-[var(--rule-strong)] bg-[var(--paper)] py-12 sm:py-16 px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="lg:col-span-8 space-y-4">
+            <div className="flex items-center gap-3 font-ledger text-xs text-[var(--ink-muted)] tracking-wide">
+              <span className="inline-block w-2 h-2 bg-[var(--accent)]" />
+              <span>ช่องทางติดต่อและประเมินราคา · ไม่มีค่าใช้จ่ายล่วงหน้า</span>
+            </div>
+            <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[var(--ink)] leading-[1.25] tracking-tight">
+              ติดต่อสั่งงานผ่าน LINE OA
+            </h1>
+            <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-2xl leading-[1.8]">
+              เลือกส่งโจทย์โดยตรงผ่านแชท LINE หรือกรอกใบสรุปโจทย์ด้านล่างเพื่อคัดลอกส่งให้ทีมงานประเมินราคาและกำหนดส่งได้อย่างรวดเร็วที่สุด
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            ติดต่อ<span className="text-[#06C755]">สั่งงาน</span>ผ่าน LINE OA
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
-            เลือกส่งโจทย์โดยตรงผ่าน LINE หรือใช้เครื่องมือช่วยสรุปโจทย์ด้านล่างเพื่อให้ประเมินราคาได้รวดเร็วที่สุด
-          </p>
+
+          <div className="lg:col-span-4 lg:border-l lg:border-[var(--rule)] lg:pl-8 space-y-2.5 text-xs">
+            <div className="flex items-baseline justify-between border-b border-[var(--rule)] pb-2">
+              <span className="text-[var(--ink-faint)]">เวลาทำการ</span>
+              <span className="font-ledger font-medium text-[var(--ink)]">
+                {BRAND.hours}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between border-b border-[var(--rule)] pb-2">
+              <span className="text-[var(--ink-faint)]">เวลาตอบกลับเฉลี่ย</span>
+              <span className="font-ledger font-medium text-[var(--ink)]">
+                1–2 ชั่วโมง
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-[var(--ink-faint)]">การรักษาความลับ</span>
+              <span className="font-ledger font-medium text-[var(--ink)]">
+                100% ไม่เปิดเผยตัวตน
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Main 2-Column Section: Direct LINE Card + Interactive Brief Builder */}
+      {/* Main 2-Column Section: Direct LINE Card + Project Brief Slip */}
       <section className="py-12 sm:py-16 px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: LINE OA Direct Card */}
-          <div className="lg:col-span-5 bg-white p-7 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 space-y-6">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-[#06C755]/10 text-[#06C755] rounded-2xl flex items-center justify-center shrink-0">
-                <LineIcon className="w-8 h-8" />
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Direct LINE OA Desk */}
+          <div className="lg:col-span-5 bg-[var(--sheet)] p-6 sm:p-8 rounded-[3px] border border-[var(--rule-strong)] space-y-6">
+            <div className="flex items-center justify-between border-b border-[var(--rule)] pb-5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 bg-[var(--paper-subtle)] border border-[var(--rule)] text-[var(--line-brand)] rounded-[3px] flex items-center justify-center shrink-0">
+                  <LineIcon className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="font-editorial text-lg font-bold text-[var(--ink)]">
+                    LINE Official Account
+                  </h2>
+                  <p className="font-ledger text-xs text-[var(--ink-muted)] mt-0.5">
+                    {BRAND.name}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  LINE Official Account
-                </h2>
-                <p className="text-xs text-slate-500">
-                  James Workspace Support
-                </p>
-              </div>
+              <span className="font-ledger text-[11px] text-[var(--ink-faint)] border border-[var(--rule)] px-2 py-0.5 rounded-[2px]">
+                ช่องทางหลัก
+              </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <a
-                href={LINE_URL}
+                href={BRAND.lineUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center gap-2 w-full bg-[#06C755] hover:bg-[#05b24c] text-white font-semibold py-4 rounded-2xl transition text-base shadow-lg shadow-emerald-600/20 hover:shadow-xl hover:-translate-y-0.5"
+                className="flex items-center justify-center gap-2.5 w-full bg-[var(--line-brand)] hover:bg-[#05b24c] text-white font-semibold py-3.5 px-5 rounded-[3px] transition text-sm"
               >
-                <LineIcon className="w-5 h-5" />
+                <LineIcon className="w-4 h-4" />
                 <span>เพิ่มเพื่อน / ทักแชท LINE</span>
-                <ExternalLinkIcon className="w-4 h-4 opacity-80" />
+                <ExternalLinkIcon className="w-4 h-4 opacity-85" />
               </a>
-              <CopyLineButton url={LINE_URL} />
+              <CopyLineButton url={BRAND.lineUrl} />
             </div>
 
-            <div className="pt-4 border-t border-slate-100 space-y-3 text-xs text-slate-600">
-              <div className="flex items-start gap-2.5">
-                <ClockIcon className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <div className="pt-5 border-t border-[var(--rule)] space-y-4 text-xs">
+              <div className="flex items-start gap-3">
+                <ClockIcon className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-slate-800">
-                    เวลาทำการ: ทุกวัน 09:00 – 22:00 น.
+                  <p className="font-semibold text-[var(--ink)]">
+                    เวลาทำการ: {BRAND.hours}
                   </p>
-                  <p className="text-slate-500 mt-0.5">
-                    ตอบแชทไวภายใน 1–2 ชม. · ส่งรายละเอียดทิ้งไว้ได้ตลอด 24 ชม.
+                  <p className="text-[var(--ink-muted)] mt-1 leading-relaxed">
+                    ตอบแชทไวภายใน 1–2 ชม. · ส่งรายละเอียดและไฟล์โจทย์ทิ้งไว้ได้ตลอด 24 ชม.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5">
-                <ShieldCheckIcon className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3">
+                <ShieldCheckIcon className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-[var(--ink)]">
                     ข้อมูลและไฟล์งานเป็นความลับ 100%
                   </p>
-                  <p className="text-slate-500 mt-0.5">
-                    ดูแลข้อมูลทุกออเดอร์อย่างปลอดภัย ไม่เผยแพร่ตัวตนลูกค้า
+                  <p className="text-[var(--ink-muted)] mt-1 leading-relaxed">
+                    ดูแลข้อมูลทุกออเดอร์อย่างปลอดภัย ไม่เผยแพร่ชื่อ สถาบัน หรือตัวตนลูกค้า
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right: Order Brief Builder */}
+          {/* Right: Order Brief Builder Slip */}
           <div className="lg:col-span-7">
-            <OrderBriefBuilder lineUrl={LINE_URL} />
+            <OrderBriefBuilder lineUrl={BRAND.lineUrl} />
           </div>
         </div>
       </section>
 
-      {/* 4-Step Process */}
-      <section className="py-14 px-6 bg-white border-y border-slate-200/70">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center space-y-1.5 mb-10">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-              How It Works
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              ขั้นตอนการสั่งงาน 4 ขั้นตอน
-            </h2>
+      {/* 4-Step Process — Ruled Ledger Grid */}
+      <section className="py-14 sm:py-16 px-6 bg-[var(--paper-subtle)] border-y border-[var(--rule)]">
+        <div className="max-w-6xl mx-auto space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--rule-strong)] pb-4">
+            <div className="space-y-1">
+              <span className="font-ledger text-xs text-[var(--accent)]">
+                ขั้นตอนการทำงาน · 01 — 04
+              </span>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--ink)]">
+                ขั้นตอนการสั่งงาน 4 ขั้นตอน
+              </h2>
+            </div>
+            <p className="text-xs text-[var(--ink-muted)]">
+              โปร่งใสทุกขั้นตอน ตรวจสอบสถานะได้จริงผ่านหน้าเว็บ
+            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--rule)] border border-[var(--rule-strong)] bg-[var(--sheet)] rounded-[3px]">
             {steps.map((step) => (
-              <div
-                key={step.num}
-                className="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/70 space-y-2.5"
-              >
-                <span className="inline-block font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-lg">
-                  STEP {step.num}
-                </span>
-                <h3 className="font-bold text-slate-900 text-sm">{step.title}</h3>
-                <p className="text-slate-600 text-xs leading-relaxed">{step.desc}</p>
+              <div key={step.num} className="p-6 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-ledger text-sm font-semibold text-[var(--accent)]">
+                    {step.num}
+                  </span>
+                  <span className="h-px flex-1 bg-[var(--rule)] ml-3" />
+                </div>
+                <h3 className="font-editorial font-bold text-[var(--ink)] text-base">
+                  {step.title}
+                </h3>
+                <p className="text-[var(--ink-muted)] text-xs leading-[1.8]">
+                  {step.desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Interactive Accordion FAQ */}
-      <section className="py-14 px-6 flex-1">
-        <div className="max-w-3xl mx-auto space-y-6">
-          <div className="text-center space-y-1.5">
-            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">
-              FAQ
+      {/* Hairline-Divided Minimalist Accordion FAQ */}
+      <section className="py-14 sm:py-20 px-6 flex-1 bg-[var(--paper)]">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-2.5">
+            <span className="font-ledger text-xs text-[var(--accent)]">
+              ข้อสงสัยทั่วไป · 01 — 05
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--ink)] leading-snug">
               คำถามที่พบบ่อย
             </h2>
+            <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-[1.8]">
+              รวมคำตอบเรื่องการประเมินราคา การปรับแก้งาน การเก็บความลับ และขั้นตอนการรับไฟล์
+            </p>
           </div>
 
-          <div className="space-y-3">
-            {faqs.map((item) => (
+          <div className="lg:col-span-8 border-t border-[var(--rule-strong)]">
+            {faqs.map((item, idx) => (
               <details
                 key={item.q}
-                className="group bg-white rounded-2xl border border-slate-200/80 shadow-xs open:border-blue-300 open:shadow-sm transition"
+                className="group border-b border-[var(--rule)] transition-colors"
               >
-                <summary className="flex items-center justify-between gap-4 p-5 cursor-pointer list-none font-semibold text-sm text-slate-900">
-                  <span>{item.q}</span>
-                  <ChevronDownIcon className="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-blue-600" />
+                <summary className="flex items-center justify-between gap-6 py-5 cursor-pointer list-none select-none">
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-ledger text-xs text-[var(--ink-faint)] shrink-0">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-semibold text-sm sm:text-base text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                      {item.q}
+                    </span>
+                  </div>
+                  <span
+                    className="font-ledger text-lg leading-none text-[var(--ink-muted)] group-hover:text-[var(--ink)] shrink-0 w-5 text-center"
+                    aria-hidden="true"
+                  >
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                  </span>
                 </summary>
-                <div className="px-5 pb-5 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100/80">
-                  <p className="pt-3">{item.a}</p>
+                <div className="pb-5 pl-8 pr-6 text-xs sm:text-sm text-[var(--ink-muted)] leading-[1.85]">
+                  {item.a}
                 </div>
               </details>
             ))}
