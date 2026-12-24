@@ -1,123 +1,84 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { ArrowUpRightIcon, ClockIcon, LineIcon, ShieldCheckIcon } from "@/components/Icons";
-
-const categoryIndex = [
-  { code: "01", name: "งานคำนวณและแบบจำลอง Excel", slug: "excel-models" },
-  { code: "02", name: "การบัญชีและการเงิน", slug: "accounting" },
-  { code: "03", name: "แผนธุรกิจและการตลาด", slug: "business-plan" },
-  { code: "04", name: "สถิติและการวิจัย SPSS", slug: "spss-research" },
-  { code: "05", name: "รายงานและสารสนเทศ", slug: "reports" },
-  { code: "06", name: "งานนำเสนอ & Canva", slug: "presentation" },
-  { code: "07", name: "วิศวกรรมและวิชาคำนวณ", slug: "engineering" },
-  { code: "08", name: "กฎหมายธุรกิจและการบัญชี", slug: "law" },
-  { code: "09", name: "แบบฝึกหัดและใบงาน", slug: "assignments" },
-];
+import { ClockIcon, LineIcon, ShieldCheckIcon } from "@/components/Icons";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#141413] text-[#F7F5F0] border-t border-[var(--rule-strong)] mt-auto">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Main Colophon Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-white/12">
-          {/* Col 1: Brand & Standards */}
-          <div className="md:col-span-4 py-10 md:pr-8 space-y-5">
-            <div className="space-y-1.5">
-              <Link
-                href="/"
-                className="font-editorial font-bold text-xl tracking-tight text-[#F7F5F0] inline-block"
-              >
+    <footer className="bg-[var(--sheet)] border-t border-[var(--rule)] mt-auto">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[var(--rule)]">
+          {/* Brand Summary */}
+          <div className="md:col-span-5 space-y-3.5">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 focus:outline-none"
+            >
+              <span className="w-7 h-7 rounded-lg bg-[var(--ink)] text-white font-bold text-xs flex items-center justify-center">
+                TF
+              </span>
+              <span className="font-bold text-base text-[var(--ink)] tracking-tight">
                 {BRAND.name}
-              </Link>
-              <p className="font-ledger text-[11px] uppercase tracking-wider text-white/45">
-                {BRAND.tagline}
-              </p>
-            </div>
-
-            <p className="text-sm text-white/70 leading-relaxed">
-              สตูดิโอรับจัดทำเอกสารวิชาการ รายงานจัดรูปเล่ม APA, Excel ผูกสูตร,
-              บัญชีและการเงิน, วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ
+              </span>
+            </Link>
+            <p className="text-sm text-[var(--ink-muted)] leading-relaxed max-w-md">
+              สตูดิโอจัดการเอกสารธุรกิจ จัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร
+              การบัญชีและการเงิน วิเคราะห์สถิติ SPSS และออกแบบสไลด์นำเสนอ
               พร้อมระบบติดตามสถานะงานออนไลน์
             </p>
-
-            <div className="pt-2 space-y-2 border-t border-white/12 text-xs text-white/70">
-              <div className="flex items-center gap-2">
-                <ShieldCheckIcon className="w-3.5 h-3.5 text-[#F7F5F0] shrink-0" />
-                <span>เก็บรักษาความลับข้อมูลลูกค้าทุกออเดอร์ 100%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ClockIcon className="w-3.5 h-3.5 text-[#F7F5F0] shrink-0" />
-                <span>เวลาทำการ {BRAND.hours}</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[var(--ink-faint)]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheckIcon className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                <span>รักษาความลับข้อมูล 100%</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ClockIcon className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                <span>{BRAND.hours}</span>
+              </span>
             </div>
           </div>
 
-          {/* Col 2: 9-Category Service Index */}
-          <div className="md:col-span-5 py-10 md:px-8 space-y-4">
-            <h3 className="font-ledger text-[11px] uppercase tracking-widest text-white/45">
-              สารบัญหมวดงาน (01 – 09)
-            </h3>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
-              {categoryIndex.map((cat) => (
-                <li key={cat.slug}>
+          {/* Main Links */}
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="text-xs font-semibold text-[var(--ink)]">เมนูหลัก</h3>
+            <ul className="space-y-2 text-sm text-[var(--ink-muted)]">
+              {[
+                { href: "/", label: "หน้าแรก" },
+                { href: "/portfolio", label: "ตัวอย่างผลงานจริง" },
+                { href: "/client", label: "เช็คสถานะงาน" },
+                { href: "/blog", label: "บทความและคู่มือ" },
+                { href: "/contact", label: "ติดต่องาน / ประเมินราคา" },
+              ].map((item) => (
+                <li key={item.href}>
                   <Link
-                    href={`/portfolio/${cat.slug}`}
-                    className="group inline-flex items-baseline gap-2 text-white/75 hover:text-[#F7F5F0] transition"
+                    href={item.href}
+                    className="hover:text-[var(--ink)] transition"
                   >
-                    <span className="font-ledger text-[10px] text-white/40 group-hover:text-[#B83A2D] transition">
-                      {cat.code}
-                    </span>
-                    <span>{cat.name}</span>
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Col 3: Navigation & Direct Line */}
-          <div className="md:col-span-3 py-10 md:pl-8 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <h3 className="font-ledger text-[11px] uppercase tracking-widest text-white/45">
-                นำทาง
-              </h3>
-              <ul className="space-y-2 text-sm">
-                {[
-                  { href: "/", label: "หน้าแรก" },
-                  { href: "/portfolio", label: "แฟ้มตัวอย่างผลงาน" },
-                  { href: "/client", label: "ตรวจสอบสถานะงาน" },
-                  { href: "/blog", label: "บทความและคู่มือ" },
-                  { href: "/contact", label: "ส่งโจทย์ประเมินราคา" },
-                ].map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-1.5 text-white/75 hover:text-[#F7F5F0] transition"
-                    >
-                      <span>{item.label}</span>
-                      <ArrowUpRightIcon className="w-3 h-3 opacity-50" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="pt-4 border-t border-white/12 space-y-3">
-              <p className="text-xs text-white/60 leading-relaxed">
-                ส่งโจทย์และกำหนดส่งเพื่อประเมินราคาเบื้องต้นฟรี ไม่มีค่าใช้จ่ายก่อนเริ่มงาน
-              </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 w-full bg-[#F7F5F0] hover:bg-white text-[#161615] text-xs font-semibold px-4 py-2.5 rounded-[3px] transition"
-              >
-                <LineIcon className="w-3.5 h-3.5 text-[var(--line-brand)]" />
-                <span>ติดต่อทาง LINE OA</span>
-              </Link>
-            </div>
+          {/* Direct Contact */}
+          <div className="md:col-span-4 space-y-3">
+            <h3 className="text-xs font-semibold text-[var(--ink)]">
+              สอบถามและประเมินราคาฟรี
+            </h3>
+            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+              ส่งรายละเอียดงานและกำหนดส่งผ่าน LINE OA เพื่อรับการประเมินราคาก่อนเริ่มงาน ไม่มีค่าใช้จ่ายล่วงหน้า
+            </p>
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition"
+            >
+              <LineIcon className="w-4 h-4" />
+              <span>ทักแชท LINE OA</span>
+            </Link>
           </div>
         </div>
 
-        {/* Bottom Copyright Strip */}
-        <div className="py-5 border-t border-white/12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-white/45">
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--ink-faint)]">
           <p className="font-ledger">
             © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>

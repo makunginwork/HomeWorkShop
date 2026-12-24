@@ -3,40 +3,43 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { PortfolioItem, PortfolioImage } from "@/types";
+import { formatCategoryName, formatPortfolioTitle } from "@/lib/brand";
 import {
-  ArrowUpRightIcon,
+  ArrowRightIcon,
   CloseIcon,
   LineIcon,
   SearchIcon,
 } from "@/components/Icons";
 
-type PortfolioWithImages = PortfolioItem & {
+export type PortfolioGalleryItem = PortfolioItem & {
   images?: PortfolioImage[];
+  category?: {
+    name: string;
+    slug: string;
+  };
 };
 
 type Props = {
-  portfolios: PortfolioWithImages[];
-  categoryName: string;
-  categoryIcon?: string | null;
-  categoryCode?: string;
-  categoryIndex?: string;
+  portfolios: PortfolioGalleryItem[];
+  categoryName?: string;
+  showCategoryFilter?: boolean;
 };
 
 export default function PortfolioGallery({
   portfolios,
   categoryName,
-  categoryCode = "WORK",
-  categoryIndex = "01",
+  showCategoryFilter = false,
 }: Props) {
   const [selectedPortfolio, setSelectedPortfolio] =
-    useState<PortfolioWithImages | null>(null);
+    useState<PortfolioGalleryItem | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isZoomed, setIsZoomed] = useState(false);
 
   const touchStartX = useRef<number | null>(null);
 
-  const getImages = useCallback((item: PortfolioWithImages | null): string[] => {
+  const getImages = useCallback((item: PortfolioGalleryItem | null): string[] => {
     if (!item) return [];
     const list: string[] = [];
     if (item.images && item.images.length > 0) {
@@ -50,7 +53,7 @@ export default function PortfolioGallery({
     return list;
   }, []);
 
-  const openLightbox = (item: PortfolioWithImages) => {
+  const openLightbox = (item: PortfolioGalleryItem) => {
     setSelectedPortfolio(item);
     setCurrentImageIndex(0);
     setIsZoomed(false);
@@ -117,105 +120,234 @@ export default function PortfolioGallery({
     }
   };
 
+  const getItemCategoryLabel = (item: PortfolioGalleryItem) => {
+    if (item.category) {
+      return formatCategoryName(item.category.slug, item.category.name);
+    }
+    return categoryName || "ตัวอย่างผลงาน";
+  };
+
   if (portfolios.length === 0) {
     return (
-      <div className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule-strong)] max-w-xl p-8 sm:p-10 space-y-5">
-        <div className="flex items-center justify-between border-b border-[var(--rule)] pb-3 font-ledger text-xs text-[var(--ink-faint)]">
-          <span>
-            SPECIMEN {categoryIndex} / {categoryCode}
-          </span>
-          <span>กำลังอัปเดตแฟ้ม</span>
-        </div>
-        <div className="space-y-2">
-          <p className="font-editorial text-xl font-bold text-[var(--ink)]">
-            ยังไม่มีตัวอย่างงานสาธารณะในหมวด {categoryName}
-          </p>
-          <p className="text-[var(--ink-muted)] text-sm leading-[1.8]">
-            เนื่องจากงานส่วนใหญ่ของลูกค้าต้องเก็บรักษาความลับ แอดมินจึงทยอยคัดเฉพาะชิ้นงานที่ลบข้อมูลส่วนบุคคลเรียบร้อยแล้วมาลงแสดง คุณสามารถทัก LINE ส่งโจทย์เพื่อปรึกษาและขอดูแนวทางงานได้เลย
-          </p>
-        </div>
+      <div className="bg-[var(--sheet)] rounded-xl border border-[var(--rule)] max-w-xl p-7 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[var(--ink)]">
+          ยังไม่มีตัวอย่างภาพสาธารณะในหมวดนี้
+        </h3>
+        <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+          เนื่องจากไฟล์งานส่วนใหญ่ของลูกค้าเป็นข้อมูลความลับ ทีมงานจึงแสดงเฉพาะตัวอย่างที่ลบข้อมูลส่วนบุคคลแล้ว คุณสามารถทัก LINE ส่งรายละเอียดงานเพื่อสอบถามและประเมินราคาฟรีได้เลยครับ
+        </p>
         <div className="pt-1">
           <Link
-            href={`/contact?category=${encodeURIComponent(categoryName)}`}
-            className="inline-flex items-center gap-2.5 bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] font-medium px-5 py-3 rounded-[3px] text-sm transition"
+            href={
+              categoryName
+                ? `/contact?category=${encodeURIComponent(categoryName)}`
+                : "/contact"
+            }
+            className="inline-flex items-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition"
           >
-            <LineIcon className="w-4 h-4 text-[var(--line-brand)]" />
-            <span>ส่งโจทย์สอบถามทาง LINE</span>
+            <LineIcon className="w-4 h-4" />
+            <span>ทัก LINE ส่งรายละเอียดงาน</span>
           </Link>
         </div>
       </div>
     );
   }
 
-  const normalizedSearch = searchTerm.trim().toLowerCase();
-  const filteredPortfolios = normalizedSearch
-    ? portfolios.filter(
-        (p) =>
-          p.title.toLowerCase().includes(normalizedSearch) ||
-          (p.description && p.description.toLowerCase().includes(normalizedSearch))
+  // Build filter pills ONLY for categories that actually contain published works
+  const availableCategories = showCategoryFilter
+    ? Array.from(
+        new Map(
+          portfolios
+            .filter((p) => p.category)
+            .map((p) => [
+              p.category!.slug,
+              {
+                slug: p.category!.slug,
+                name: formatCategoryName(p.category!.slug, p.category!.name),
+                count: portfolios.filter(
+                  (item) => item.category?.slug === p.category!.slug
+                ).length,
+              },
+            ])
+        ).values()
       )
-    : portfolios;
+    : [];
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const filteredPortfolios = portfolios.filter((p) => {
+    if (
+      showCategoryFilter &&
+      activeCategorySlug !== "all" &&
+      p.category?.slug !== activeCategorySlug
+    ) {
+      return false;
+    }
+    if (!normalizedSearch) return true;
+    const displayTitle = formatPortfolioTitle(p.title).toLowerCase();
+    return (
+      displayTitle.includes(normalizedSearch) ||
+      (p.description && p.description.toLowerCase().includes(normalizedSearch))
+    );
+  });
+
+  const isSingleFeature = filteredPortfolios.length === 1 && !normalizedSearch;
 
   return (
     <>
-      {/* Filter & Count Bar */}
-      {portfolios.length >= 2 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 pb-4 border-b border-[var(--rule)]">
-          <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
-            แสดง{" "}
-            <span className="font-ledger font-semibold text-[var(--ink)]">
-              {filteredPortfolios.length}
-            </span>{" "}
-            จาก{" "}
-            <span className="font-ledger font-semibold text-[var(--ink)]">
-              {portfolios.length}
-            </span>{" "}
-            ผลงานในหมวด {categoryName}
-          </p>
-          <div className="relative w-full sm:w-80">
-            <SearchIcon className="w-4 h-4 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="ค้นหาชื่องานหรือคำสำคัญ..."
-              className="w-full bg-[var(--sheet)] border border-[var(--rule-strong)] rounded-[3px] pl-9 pr-9 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] outline-none transition"
-            />
-            {searchTerm && (
+      {/* Optional Category Filter Pills (only when 2+ categories have real items) & Search (when 4+ items) */}
+      {(availableCategories.length > 1 || portfolios.length >= 4) && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          {availableCategories.length > 1 ? (
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
               <button
                 type="button"
-                onClick={() => setSearchTerm("")}
-                aria-label="ล้างคำค้นหา"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] hover:text-[var(--ink)] p-1 cursor-pointer"
+                onClick={() => setActiveCategorySlug("all")}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                  activeCategorySlug === "all"
+                    ? "bg-[var(--ink)] text-white"
+                    : "bg-[var(--sheet)] border border-[var(--rule)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
               >
-                <CloseIcon className="w-3.5 h-3.5" />
+                ทั้งหมด ({portfolios.length})
               </button>
-            )}
-          </div>
+              {availableCategories.map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => setActiveCategorySlug(cat.slug)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                    activeCategorySlug === cat.slug
+                      ? "bg-[var(--ink)] text-white"
+                      : "bg-[var(--sheet)] border border-[var(--rule)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {cat.name} ({cat.count})
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div />
+          )}
+
+          {portfolios.length >= 4 && (
+            <div className="relative w-full sm:w-72">
+              <SearchIcon className="w-4 h-4 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="ค้นหาตัวอย่างผลงาน..."
+                className="w-full bg-[var(--sheet)] border border-[var(--rule)] rounded-lg pl-9 pr-9 py-2 text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] outline-none transition"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  aria-label="ล้างคำค้นหา"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] hover:text-[var(--ink)] p-1 cursor-pointer"
+                >
+                  <CloseIcon className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      {/* Portfolio Exhibition Plates */}
+      {/* Portfolio Cards */}
       {filteredPortfolios.length === 0 ? (
-        <div className="text-center py-14 bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)]">
+        <div className="text-center py-12 bg-[var(--sheet)] rounded-xl border border-[var(--rule)]">
           <p className="text-sm font-semibold text-[var(--ink)]">
             ไม่พบผลงานที่ตรงกับ &ldquo;{searchTerm}&rdquo;
           </p>
           <button
             type="button"
-            onClick={() => setSearchTerm("")}
-            className="mt-3 text-xs text-[var(--accent)] hover:underline font-medium cursor-pointer"
+            onClick={() => {
+              setSearchTerm("");
+              setActiveCategorySlug("all");
+            }}
+            className="mt-2.5 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] underline underline-offset-4 cursor-pointer"
           >
-            ล้างคำค้นหา
+            แสดงผลงานทั้งหมด
           </button>
         </div>
+      ) : isSingleFeature ? (
+        /* Clean Horizontal Feature Card when 1 showcase work is present */
+        (() => {
+          const item = filteredPortfolios[0];
+          const itemImages = getImages(item);
+          const coverImage = itemImages[0] || null;
+          const displayTitle = formatPortfolioTitle(item.title);
+          const catLabel = getItemCategoryLabel(item);
+
+          return (
+            <article
+              onClick={() => openLightbox(item)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openLightbox(item);
+                }
+              }}
+              className="group grid grid-cols-1 lg:grid-cols-12 bg-[var(--sheet)] rounded-2xl border border-[var(--rule)] hover:border-[var(--rule-strong)] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)] transition overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--ink)]"
+            >
+              <div className="lg:col-span-7 aspect-[16/10] bg-[#18181B] overflow-hidden relative">
+                {coverImage ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={coverImage}
+                    alt={displayTitle}
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-[var(--paper-subtle)] flex items-center justify-center text-sm text-[var(--ink-muted)]">
+                    {catLabel}
+                  </div>
+                )}
+
+                {itemImages.length > 1 && (
+                  <span className="absolute bottom-3 right-3 bg-black/75 backdrop-blur-xs text-white font-ledger text-xs px-3 py-1 rounded-full">
+                    {itemImages.length} รูปภาพ
+                  </span>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-3">
+                  <span className="inline-block text-xs font-medium text-[var(--ink-muted)] bg-[var(--paper-subtle)] px-3 py-1 rounded-full">
+                    {catLabel}
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-[var(--ink)] leading-snug">
+                    {displayTitle}
+                  </h3>
+                  {item.description && (
+                    <p className="text-sm text-[var(--ink-muted)] leading-relaxed line-clamp-4">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-[var(--rule)] text-sm font-semibold text-[var(--ink)]">
+                  <span>
+                    คลิกเปิดดูตัวอย่างทั้งหมด ({itemImages.length || 1} รูป)
+                  </span>
+                  <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </article>
+          );
+        })()
       ) : (
+        /* Clean Multi-Item Grid (Max 3 Data Points per Card) */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredPortfolios.map((item, idx) => {
+          {filteredPortfolios.map((item) => {
             const itemImages = getImages(item);
             const coverImage = itemImages[0] || null;
-            const hasMultipleImages = itemImages.length > 1;
-            const plateNum = String(idx + 1).padStart(2, "0");
+            const displayTitle = formatPortfolioTitle(item.title);
+            const catLabel = getItemCategoryLabel(item);
 
             return (
               <article
@@ -229,76 +361,44 @@ export default function PortfolioGallery({
                     openLightbox(item);
                   }
                 }}
-                className="group bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] hover:border-[var(--ink)] transition overflow-hidden cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-[var(--ink)]"
+                className="group bg-[var(--sheet)] rounded-xl border border-[var(--rule)] hover:border-[var(--rule-strong)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] transition overflow-hidden cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-[var(--ink)]"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#121211]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#18181B]">
                   {coverImage ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={coverImage}
-                      alt={item.title}
+                      alt={displayTitle}
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
                       loading="lazy"
                     />
                   ) : (
-                    <div
-                      className="w-full h-full bg-[var(--paper-subtle)] flex flex-col justify-between p-5"
-                      style={{
-                        backgroundImage:
-                          "repeating-linear-gradient(to bottom, transparent, transparent 23px, rgba(22, 22, 21, 0.06) 24px)",
-                      }}
-                    >
-                      <span className="font-ledger text-[10px] tracking-[0.14em] text-[var(--ink-faint)]">
-                        PLATE {plateNum}
-                      </span>
-                      <p className="font-ledger text-2xl font-semibold text-[var(--ink)]">
-                        {categoryIndex} / {categoryCode}
-                      </p>
-                      <span className="text-xs text-[var(--ink-muted)]">
-                        {categoryName}
-                      </span>
+                    <div className="w-full h-full bg-[var(--paper-subtle)] flex items-center justify-center text-xs text-[var(--ink-muted)]">
+                      {catLabel}
                     </div>
                   )}
 
-                  {hasMultipleImages && (
-                    <span className="absolute top-3 right-3 bg-[var(--ink)]/90 text-[var(--paper)] font-ledger text-[11px] px-2.5 py-0.5 rounded-[2px]">
+                  {itemImages.length > 1 && (
+                    <span className="absolute bottom-2.5 right-2.5 bg-black/75 text-white font-ledger text-[11px] px-2.5 py-0.5 rounded-full">
                       {itemImages.length} รูป
                     </span>
                   )}
-
-                  <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition duration-200">
-                    <span className="bg-[var(--sheet)] text-[var(--ink)] border border-[var(--rule-strong)] text-[11px] font-medium px-2.5 py-1 rounded-[2px]">
-                      คลิกเปิดตรวจภาพเต็ม
-                    </span>
-                  </div>
                 </div>
 
-                <div className="p-5 border-t border-[var(--rule)] flex-1 flex flex-col justify-between gap-4">
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                   <div className="space-y-1.5">
-                    <p className="font-ledger text-[10px] tracking-[0.12em] text-[var(--ink-faint)]">
-                      PLATE {plateNum} · {categoryCode}
+                    <p className="text-xs font-medium text-[var(--ink-faint)]">
+                      {catLabel}
                     </p>
-                    <h3 className="font-semibold text-[var(--ink)] text-sm sm:text-base group-hover:text-[var(--accent)] transition line-clamp-2 leading-snug">
-                      {item.title}
+                    <h3 className="font-semibold text-[var(--ink)] text-sm sm:text-base line-clamp-2 leading-snug">
+                      {displayTitle}
                     </h3>
-                    {item.description && (
-                      <p className="text-xs text-[var(--ink-muted)] line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
                   </div>
 
-                  <div className="pt-3 border-t border-[var(--rule)] flex items-center justify-between text-xs">
-                    <span className="font-ledger text-[var(--ink-faint)]">
-                      {hasMultipleImages
-                        ? `${itemImages.length} แผ่นงาน`
-                        : "1 แผ่นงาน"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--ink)] font-medium group-hover:text-[var(--accent)] transition">
-                      <span>เปิดดู</span>
-                      <ArrowUpRightIcon className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] group-hover:text-[var(--ink)] transition pt-1">
+                    <span>เปิดดูภาพตัวอย่าง</span>
+                    <ArrowRightIcon className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
                 </div>
               </article>
             );
@@ -306,21 +406,21 @@ export default function PortfolioGallery({
         </div>
       )}
 
-      {/* Inspection Desk Lightbox (#121211 Charcoal Stage + Warm Paper Sidebar) */}
+      {/* Clean Lightbox Viewer */}
       {selectedPortfolio && (
         <div
-          className="fixed inset-0 z-50 bg-[#121211]/92 flex items-center justify-center p-2 sm:p-6 animate-fade-in"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 animate-fade-in"
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
-          aria-label={selectedPortfolio.title}
+          aria-label={formatPortfolioTitle(selectedPortfolio.title)}
         >
           <div
-            className="bg-[var(--sheet)] border border-white/15 rounded-[3px] max-w-6xl w-full max-h-[94vh] flex flex-col lg:flex-row overflow-hidden animate-scale-up"
+            className="bg-[var(--sheet)] rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col lg:flex-row overflow-hidden shadow-2xl animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Left: Charcoal Inspection Desk + Filmstrip */}
-            <div className="flex-1 bg-[#121211] flex flex-col min-h-[44vh] lg:min-h-[74vh] relative select-none">
+            {/* Left: Image Stage + Filmstrip */}
+            <div className="flex-1 bg-[#141416] flex flex-col min-h-[44vh] lg:min-h-[72vh] relative select-none">
               <div
                 className="flex-1 flex items-center justify-center relative overflow-auto p-4 sm:p-6"
                 onTouchStart={handleTouchStart}
@@ -331,12 +431,12 @@ export default function PortfolioGallery({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activeImages[currentImageIndex]}
-                      alt={`${selectedPortfolio.title} — ภาพที่ ${currentImageIndex + 1}`}
+                      alt={`${formatPortfolioTitle(selectedPortfolio.title)} — ภาพที่ ${currentImageIndex + 1}`}
                       onClick={() => setIsZoomed((z) => !z)}
-                      className={`transition-all duration-300 rounded-[2px] ${
+                      className={`transition-all duration-300 rounded-md ${
                         isZoomed
                           ? "w-[165%] max-w-none cursor-zoom-out"
-                          : "max-h-[60vh] lg:max-h-[70vh] max-w-full object-contain cursor-zoom-in"
+                          : "max-h-[58vh] lg:max-h-[68vh] max-w-full object-contain cursor-zoom-in"
                       }`}
                     />
 
@@ -346,7 +446,7 @@ export default function PortfolioGallery({
                           type="button"
                           onClick={prevImage}
                           aria-label="ภาพก่อนหน้า"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[3px] bg-[#121211]/85 hover:bg-[#1e1e1c] text-[var(--paper)] flex items-center justify-center border border-white/20 transition cursor-pointer"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/15 transition cursor-pointer text-lg"
                         >
                           &lsaquo;
                         </button>
@@ -354,7 +454,7 @@ export default function PortfolioGallery({
                           type="button"
                           onClick={nextImage}
                           aria-label="ภาพถัดไป"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[3px] bg-[#121211]/85 hover:bg-[#1e1e1c] text-[var(--paper)] flex items-center justify-center border border-white/20 transition cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/15 transition cursor-pointer text-lg"
                         >
                           &rsaquo;
                         </button>
@@ -363,32 +463,26 @@ export default function PortfolioGallery({
 
                     {/* Top Controls */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                      <span className="bg-[#121211]/85 text-[var(--paper)] font-ledger text-xs px-3 py-1 rounded-[2px] border border-white/15 pointer-events-auto">
-                        {String(currentImageIndex + 1).padStart(2, "0")} /{" "}
-                        {String(activeImages.length).padStart(2, "0")}
+                      <span className="bg-black/70 text-white font-ledger text-xs px-3 py-1 rounded-full pointer-events-auto">
+                        {currentImageIndex + 1} / {activeImages.length}
                       </span>
                       <button
                         type="button"
                         onClick={() => setIsZoomed((z) => !z)}
-                        className="bg-[#121211]/85 hover:bg-[#1e1e1c] text-[var(--paper)] text-xs font-medium px-3 py-1 rounded-[2px] border border-white/15 transition pointer-events-auto cursor-pointer"
+                        className="bg-black/70 hover:bg-black text-white text-xs font-medium px-3.5 py-1.5 rounded-full transition pointer-events-auto cursor-pointer"
                       >
-                        {isZoomed ? "ย่อภาพ (100%)" : "ซูมขยาย"}
+                        {isZoomed ? "ย่อภาพ" : "ซูมขยาย"}
                       </button>
                     </div>
                   </>
                 ) : (
-                  <div className="text-center text-white/60 p-10 space-y-2">
-                    <p className="font-ledger text-2xl text-white/80">
-                      {categoryIndex} / {categoryCode}
-                    </p>
-                    <p className="text-sm">ผลงานนี้ไม่มีภาพตัวอย่าง</p>
-                  </div>
+                  <p className="text-sm text-white/60">ผลงานนี้ไม่มีภาพตัวอย่าง</p>
                 )}
               </div>
 
-              {/* Sharp Thumbnail Filmstrip */}
+              {/* Thumbnail Strip */}
               {activeImages.length > 1 && (
-                <div className="bg-[#181817] border-t border-white/10 px-4 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div className="bg-[#1C1C1F] border-t border-white/10 px-4 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
                   {activeImages.map((imgUrl, idx) => {
                     const isCurrent = idx === currentImageIndex;
                     return (
@@ -399,16 +493,16 @@ export default function PortfolioGallery({
                           setIsZoomed(false);
                           setCurrentImageIndex(idx);
                         }}
-                        className={`relative w-14 h-10 rounded-[2px] overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                        className={`relative w-14 h-10 rounded-md overflow-hidden shrink-0 border-2 transition cursor-pointer ${
                           isCurrent
-                            ? "border-[var(--accent)] opacity-100"
-                            : "border-white/15 opacity-55 hover:opacity-100"
+                            ? "border-white opacity-100"
+                            : "border-transparent opacity-55 hover:opacity-100"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={imgUrl}
-                          alt={`thumbnail-${idx + 1}`}
+                          alt={`ตัวอย่างที่ ${idx + 1}`}
                           className="w-full h-full object-cover"
                         />
                       </button>
@@ -418,59 +512,53 @@ export default function PortfolioGallery({
               )}
             </div>
 
-            {/* Right: Warm Paper Detail Sidebar */}
+            {/* Right: Clean Detail Sidebar */}
             <div className="w-full lg:w-96 bg-[var(--sheet)] text-[var(--ink)] flex flex-col max-h-[42vh] lg:max-h-full border-t lg:border-t-0 lg:border-l border-[var(--rule)]">
               <div className="p-5 border-b border-[var(--rule)] flex items-start justify-between gap-3">
-                <div className="space-y-1.5 min-w-0">
-                  <p className="font-ledger text-[11px] tracking-[0.12em] text-[var(--accent)]">
-                    {categoryCode} · {categoryName}
+                <div className="space-y-1 min-w-0">
+                  <p className="text-xs font-medium text-[var(--ink-faint)]">
+                    {getItemCategoryLabel(selectedPortfolio)}
                   </p>
-                  <h2 className="font-editorial text-lg font-bold text-[var(--ink)] leading-snug">
-                    {selectedPortfolio.title}
+                  <h2 className="text-lg font-bold text-[var(--ink)] leading-snug">
+                    {formatPortfolioTitle(selectedPortfolio.title)}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={closeLightbox}
                   aria-label="ปิดหน้าต่าง"
-                  className="w-9 h-9 rounded-[3px] border border-[var(--rule)] hover:border-[var(--ink)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center shrink-0 transition cursor-pointer"
+                  className="w-8 h-8 rounded-lg hover:bg-[var(--paper-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center shrink-0 transition cursor-pointer"
                 >
                   <CloseIcon className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-5 flex-1 overflow-y-auto space-y-5">
+              <div className="p-5 flex-1 overflow-y-auto space-y-4">
                 {selectedPortfolio.description ? (
-                  <div className="space-y-1.5">
-                    <p className="font-ledger text-[10px] uppercase tracking-[0.14em] text-[var(--ink-faint)]">
-                      รายละเอียดผลงาน
-                    </p>
-                    <p className="text-sm text-[var(--ink-muted)] leading-[1.8] whitespace-pre-wrap">
-                      {selectedPortfolio.description}
-                    </p>
-                  </div>
+                  <p className="text-sm text-[var(--ink-muted)] leading-relaxed whitespace-pre-wrap">
+                    {selectedPortfolio.description}
+                  </p>
                 ) : (
-                  <p className="text-xs text-[var(--ink-faint)]">
-                    ตัวอย่างผลงานจริงในหมวด {categoryName}
+                  <p className="text-sm text-[var(--ink-muted)]">
+                    ตัวอย่างผลงานจริงในหมวด {getItemCategoryLabel(selectedPortfolio)}
                   </p>
                 )}
 
-                <div className="bg-[var(--paper-subtle)] rounded-[3px] border border-[var(--rule)] p-4 text-xs text-[var(--ink-muted)] space-y-1.5">
-                  <p className="font-semibold text-[var(--ink)]">
-                    ต้องการงานรูปแบบนี้หรือหัวข้อใกล้เคียง?
-                  </p>
-                  <p className="leading-relaxed">
-                    กดปุ่มด้านล่างเพื่อส่งชื่อชิ้นงานนี้เป็นตัวอย่างอ้างอิงให้แอดมินประเมินราคาฟรีได้เลยครับ
-                  </p>
+                <div className="bg-[var(--paper)] rounded-xl p-4 text-xs text-[var(--ink-muted)] leading-relaxed">
+                  ต้องการงานรูปแบบนี้หรือหัวข้อใกล้เคียง? กดปุ่มด้านล่างเพื่อส่งชื่อตัวอย่างนี้เป็นอ้างอิงให้ทีมงานประเมินราคาฟรีได้เลยครับ
                 </div>
               </div>
 
-              <div className="p-4 sm:p-5 border-t border-[var(--rule)] bg-[var(--paper)]">
+              <div className="p-4 sm:p-5 border-t border-[var(--rule)]">
                 <Link
-                  href={`/contact?category=${encodeURIComponent(categoryName)}&ref=${encodeURIComponent(selectedPortfolio.title)}`}
-                  className="flex items-center justify-center gap-2.5 w-full bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] font-medium py-3 px-4 rounded-[3px] text-sm transition"
+                  href={`/contact?category=${encodeURIComponent(
+                    getItemCategoryLabel(selectedPortfolio)
+                  )}&ref=${encodeURIComponent(
+                    formatPortfolioTitle(selectedPortfolio.title)
+                  )}`}
+                  className="flex items-center justify-center gap-2 w-full bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold py-3 px-4 rounded-lg text-sm transition"
                 >
-                  <LineIcon className="w-4 h-4 text-[var(--line-brand)]" />
+                  <LineIcon className="w-4 h-4" />
                   <span>สั่งทำงานแนวนี้ทาง LINE</span>
                 </Link>
               </div>

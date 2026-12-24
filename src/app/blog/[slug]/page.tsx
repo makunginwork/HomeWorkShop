@@ -28,7 +28,7 @@ export async function generateMetadata({
   const desc = post.content.slice(0, 160).replace(/\s+/g, " ").trim();
 
   return {
-    title: `${post.title} | ${BRAND.name}`,
+    title: post.title,
     description: desc,
     openGraph: {
       type: "article",
@@ -65,54 +65,38 @@ export default async function BlogPostPage({
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
       <Navbar />
 
-      <article className="max-w-[65ch] mx-auto px-6 py-12 sm:py-16 flex-1 w-full">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1 w-full">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-1.5 font-ledger text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] transition mb-8"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[var(--ink-muted)] hover:text-[var(--ink)] transition mb-6"
         >
-          ← กลับไปหน้ารายการบทความ
+          &larr; กลับไปหน้าบทความ
         </Link>
 
-        <header className="space-y-4">
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[var(--ink)] leading-[1.35] tracking-tight">
+        <header className="space-y-3 pb-6 border-b border-[var(--rule)]">
+          <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-snug">
             {post.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-ledger text-xs text-[var(--ink-faint)]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-ledger text-xs text-[var(--ink-faint)]">
             <time>
-              เผยแพร่เมื่อ{" "}
               {new Date(post.createdAt).toLocaleDateString("th-TH", {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
               })}
             </time>
-            <span>/</span>
-            <span className="inline-flex items-center gap-1.5">
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
               <ClockIcon className="w-3.5 h-3.5" />
-              เวลาอ่านประมาณ {readMins} นาที
+              อ่านประมาณ {readMins} นาที
             </span>
-            {post.updatedAt.getTime() !== post.createdAt.getTime() && (
-              <>
-                <span>/</span>
-                <span>
-                  อัปเดต{" "}
-                  {new Date(post.updatedAt).toLocaleDateString("th-TH", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </span>
-              </>
-            )}
           </div>
         </header>
 
-        <hr className="border-0 border-t border-[var(--rule-strong)] my-8" />
-
         {coverUrl && (
-          <figure className="mb-9">
-            <div className="w-full max-h-[420px] overflow-hidden rounded-[3px] border border-[var(--rule)] bg-[var(--paper-subtle)]">
+          <figure className="my-8">
+            <div className="w-full max-h-[420px] overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--paper-subtle)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={coverUrl}
@@ -123,33 +107,27 @@ export default async function BlogPostPage({
           </figure>
         )}
 
-        <div className="text-[var(--ink)] leading-[1.85] whitespace-pre-wrap text-base sm:text-[17px]">
+        <div className="py-6 text-[15px] sm:text-base text-[var(--ink)] leading-[1.9] whitespace-pre-wrap">
           {post.content}
         </div>
 
-        {/* Double-Ruled Editorial Inquiry Strip */}
-        <aside className="mt-16 bg-[var(--sheet)] border-y-2 border-[var(--ink)] px-6 sm:px-8 py-8 space-y-4">
-          <div className="space-y-2">
-            <span className="font-ledger text-[11px] text-[var(--accent)]">
-              บริการจาก {BRAND.name}
-            </span>
-            <p className="font-editorial font-bold text-lg sm:text-xl text-[var(--ink)] leading-snug">
-              ต้องการผู้ช่วยทำงานเอกสาร Excel, Word, SPSS หรือสไลด์ Canva?
+        <div className="mt-10 bg-[var(--sheet)] rounded-2xl border border-[var(--rule)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-bold text-[var(--ink)]">
+              ต้องการให้ทีมงานช่วยดูแลงานเอกสารหรือวิเคราะห์ข้อมูล?
             </p>
-            <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-[1.8]">
-              ปรึกษาและประเมินราคาฟรีผ่าน LINE OA ตอบไว ส่งงานตรงเวลา และรักษาความลับลูกค้า 100%
+            <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
+              ส่งรายละเอียดเข้ามาสอบถามและประเมินราคาฟรีก่อนเริ่มงานได้เลยครับ
             </p>
           </div>
-          <div className="pt-1">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 bg-[var(--line-brand)] hover:bg-[#05b24c] text-white text-sm font-semibold px-6 py-3 rounded-[3px] transition"
-            >
-              <LineIcon className="w-4 h-4" />
-              <span>ทักแชทสอบถามและประเมินราคา</span>
-            </Link>
-          </div>
-        </aside>
+          <Link
+            href="/contact"
+            className="inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition shrink-0"
+          >
+            <LineIcon className="w-4 h-4" />
+            <span>ทักแชท LINE</span>
+          </Link>
+        </div>
       </article>
 
       <Footer />

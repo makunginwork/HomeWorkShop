@@ -1,19 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Anuphan, Noto_Serif_Thai, JetBrains_Mono } from "next/font/google";
+import { Anuphan, JetBrains_Mono } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 const anuphan = Anuphan({
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   subsets: ["thai", "latin"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const notoSerifThai = Noto_Serif_Thai({
-  weight: ["600", "700"],
-  subsets: ["thai", "latin"],
-  variable: "--font-serif",
   display: "swap",
 });
 
@@ -25,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#F7F5F0",
+  themeColor: "#FAFAF8",
   width: "device-width",
   initialScale: 1,
 };
@@ -33,18 +26,18 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
   title: {
-    default: `${BRAND.name} | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร`,
+    default: `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ`,
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "บริการรับทำงานเอกสารวิชาการ รายงาน Word จัดรูปเล่ม APA, Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS (.sav) และสไลด์ Canva ส่งตรงเวลา ปรึกษาประเมินราคาฟรี รักษาความลับ 100%",
+    "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS (.sav) และออกแบบสไลด์นำเสนอ ส่งตรงเวลา รักษาความลับข้อมูล 100%",
   keywords: [
-    "รับทำรายงาน",
-    "รับทำ Excel",
-    "รับทำ SPSS",
-    "รับทำบัญชี",
-    "รับทำแผนธุรกิจ",
-    "รับทำสไลด์ Canva",
+    "จัดทำเอกสารธุรกิจ",
+    "โมเดล Excel ผูกสูตร",
+    "วิเคราะห์สถิติ SPSS",
+    "วิเคราะห์งบการเงิน",
+    "แผนธุรกิจและการตลาด",
+    "ออกแบบสไลด์ Canva",
     BRAND.name,
     BRAND.slug,
   ],
@@ -56,15 +49,15 @@ export const metadata: Metadata = {
     locale: "th_TH",
     url: BRAND.siteUrl,
     siteName: BRAND.name,
-    title: `${BRAND.name} | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva ครบวงจร`,
+    title: `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ`,
     description:
-      "รับทำงานเอกสาร รายงานวิชาการ Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS และสไลด์ Canva ส่งตรงเวลา ปลอดภัย เป็นความลับ 100%",
+      "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS และออกแบบสไลด์นำเสนอ ส่งตรงเวลา ปลอดภัย เป็นความลับ 100%",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND.name} | รับทำรายงาน Excel บัญชี SPSS สไลด์ Canva`,
+    title: `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS`,
     description:
-      "รับทำงานเอกสารวิชาการ Excel ผูกสูตร งบการเงิน บัญชี วิจัย SPSS และสไลด์ Canva ส่งตรงเวลา ปลอดภัย 100%",
+      "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS และออกแบบสไลด์นำเสนอ ส่งตรงเวลา ปลอดภัย 100%",
   },
   robots: {
     index: true,
@@ -78,7 +71,7 @@ const jsonLd = {
   name: BRAND.name,
   url: BRAND.siteUrl,
   description:
-    "บริการรับทำงานเอกสารวิชาการ Excel ผูกสูตร บัญชีและการเงิน วิเคราะห์สถิติ SPSS แผนธุรกิจ และออกแบบสไลด์ Canva",
+    "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร การบัญชีและการเงิน วิเคราะห์ข้อมูลสถิติ SPSS แผนธุรกิจ และออกแบบสไลด์นำเสนอ",
   areaServed: "TH",
   availableLanguage: ["Thai", "English"],
   contactPoint: {
@@ -97,9 +90,9 @@ export default function RootLayout({
   return (
     <html
       lang="th"
-      className={`${anuphan.variable} ${notoSerifThai.variable} ${jetbrainsMono.variable}`}
+      className={`${anuphan.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-sans antialiased bg-[var(--paper)] text-[var(--ink)] min-h-screen flex flex-col selection:bg-[#161615] selection:text-[#F7F5F0]">
+      <body className="font-sans antialiased bg-[var(--paper)] text-[var(--ink)] min-h-screen flex flex-col selection:bg-[#18181B] selection:text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

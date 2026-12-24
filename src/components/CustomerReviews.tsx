@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Review } from "@/types";
+import { formatReviewDisplay } from "@/lib/brand";
 import { CheckIcon, CloseIcon, StarIcon } from "@/components/Icons";
 
 type Props = {
@@ -120,21 +121,20 @@ export default function CustomerReviews({ initialReviews }: Props) {
       : "5.0";
 
   return (
-    <div className="space-y-8">
-      {/* Header & Rating Summary Ledger */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[var(--sheet)] p-6 sm:p-8 rounded-[3px] border border-[var(--rule-strong)]">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-          <div className="flex items-baseline gap-2 sm:pr-6 sm:border-r sm:border-[var(--rule)] shrink-0">
-            <span className="font-ledger text-4xl sm:text-5xl font-semibold text-[var(--ink)] leading-none">
+    <div className="space-y-6">
+      {/* Clean Rating Summary Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--sheet)] p-5 sm:p-6 rounded-xl border border-[var(--rule)]">
+        <div className="flex items-center gap-4">
+          <div className="flex items-baseline gap-1">
+            <span className="font-ledger text-3xl sm:text-4xl font-bold text-[var(--ink)]">
               {averageRating}
             </span>
             <span className="font-ledger text-xs text-[var(--ink-faint)]">
               / 5.0
             </span>
           </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1 text-[#9A6B21]">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-0.5 text-amber-500">
               {[1, 2, 3, 4, 5].map((i) => (
                 <StarIcon
                   key={i}
@@ -143,15 +143,12 @@ export default function CustomerReviews({ initialReviews }: Props) {
                 />
               ))}
             </div>
-            <p className="text-sm sm:text-base font-semibold text-[var(--ink)]">
-              คะแนนความพึงพอใจเฉลี่ยจากผู้ใช้งานจริง
-            </p>
             <p className="text-xs text-[var(--ink-muted)]">
-              บันทึกทั้งหมด{" "}
-              <span className="font-ledger font-medium text-[var(--ink)]">
+              จากทั้งหมด{" "}
+              <span className="font-ledger font-semibold text-[var(--ink)]">
                 {reviews.length}
               </span>{" "}
-              รายการ · เปิดให้เขียนรีวิวตรงไปตรงมา
+              รีวิวลูกค้าจริง
             </p>
           </div>
         </div>
@@ -159,24 +156,21 @@ export default function CustomerReviews({ initialReviews }: Props) {
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="bg-[var(--ink)] hover:bg-[#2a2a28] text-[var(--paper)] font-medium px-5 py-3 rounded-[3px] text-xs sm:text-sm transition shrink-0 self-start md:self-auto cursor-pointer"
+          className="bg-[var(--sheet)] hover:bg-[var(--paper-subtle)] text-[var(--ink)] border border-[var(--rule-strong)] font-medium px-4 py-2.5 rounded-lg text-xs sm:text-sm transition self-start sm:self-auto cursor-pointer"
         >
-          {showForm ? "ปิดแบบฟอร์มรีวิว" : "เขียนรีวิว / ให้คะแนน"}
+          {showForm ? "ปิดฟอร์มรีวิว" : "เขียนรีวิวของคุณ"}
         </button>
       </div>
 
-      {/* Review Form Slip */}
+      {/* Review Form */}
       {showForm && (
-        <div className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule-strong)] p-6 sm:p-8 animate-scale-up">
-          <div className="flex items-start justify-between border-b border-[var(--rule)] pb-4 mb-6">
+        <div className="bg-[var(--sheet)] rounded-xl border border-[var(--rule)] p-6 animate-scale-up">
+          <div className="flex items-start justify-between pb-4 mb-5 border-b border-[var(--rule)]">
             <div>
-              <p className="font-ledger text-[11px] tracking-[0.12em] text-[var(--accent)]">
-                REVIEW SLIP
-              </p>
-              <h3 className="font-editorial text-xl font-bold text-[var(--ink)] mt-1">
-                บันทึกความเห็นหลังใช้บริการ
+              <h3 className="text-lg font-bold text-[var(--ink)]">
+                แบ่งปันประสบการณ์หลังใช้บริการ
               </h3>
-              <p className="text-xs text-[var(--ink-muted)] mt-1">
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
                 ความคิดเห็นของคุณช่วยให้เราพัฒนาคุณภาพงานให้ดียิ่งขึ้น
               </p>
             </div>
@@ -184,28 +178,28 @@ export default function CustomerReviews({ initialReviews }: Props) {
               type="button"
               onClick={() => setShowForm(false)}
               aria-label="ปิดฟอร์ม"
-              className="text-[var(--ink-faint)] hover:text-[var(--ink)] w-9 h-9 rounded-[3px] border border-transparent hover:border-[var(--rule)] flex items-center justify-center transition cursor-pointer"
+              className="text-[var(--ink-faint)] hover:text-[var(--ink)] w-8 h-8 rounded-lg hover:bg-[var(--paper-subtle)] flex items-center justify-center transition cursor-pointer"
             >
-              <CloseIcon className="w-5 h-5" />
+              <CloseIcon className="w-4 h-4" />
             </button>
           </div>
 
           {submitSuccess ? (
-            <div className="bg-[var(--paper-subtle)] border border-[var(--rule-strong)] p-6 rounded-[3px] flex items-start gap-3">
-              <span className="w-6 h-6 rounded-[2px] bg-[var(--ink)] text-[var(--paper)] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="bg-emerald-50 border border-emerald-200 p-5 rounded-xl flex items-start gap-3">
+              <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
                 <CheckIcon className="w-3.5 h-3.5" />
               </span>
-              <div className="space-y-1">
-                <h4 className="font-semibold text-sm text-[var(--ink)]">
-                  บันทึกความคิดเห็นเรียบร้อยแล้ว
+              <div className="space-y-0.5">
+                <h4 className="font-semibold text-sm text-emerald-900">
+                  บันทึกรีวิวเรียบร้อยแล้ว
                 </h4>
-                <p className="text-xs text-[var(--ink-muted)]">
-                  ขอบคุณสำหรับรีวิวของคุณ ข้อความถูกแสดงผลบนหน้าเว็บไซต์เรียบร้อยแล้ว
+                <p className="text-xs text-emerald-700">
+                  ขอบคุณสำหรับความคิดเห็นของคุณครับ
                 </p>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               {/* Honeypot */}
               <input
                 type="text"
@@ -217,9 +211,8 @@ export default function CustomerReviews({ initialReviews }: Props) {
                 aria-hidden="true"
               />
 
-              {/* Star Rating Picker */}
               <div>
-                <label className="block text-xs font-medium text-[var(--ink)] mb-2">
+                <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
                   คะแนนความพึงพอใจ *
                 </label>
                 <div className="flex items-center gap-1">
@@ -236,7 +229,7 @@ export default function CustomerReviews({ initialReviews }: Props) {
                       <StarIcon
                         className={`w-6 h-6 ${
                           (hoverRating || rating) >= star
-                            ? "text-[#9A6B21]"
+                            ? "text-amber-500"
                             : "text-[var(--rule-strong)]"
                         }`}
                         filled={(hoverRating || rating) >= star}
@@ -260,8 +253,8 @@ export default function CustomerReviews({ initialReviews }: Props) {
                     maxLength={50}
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
-                    placeholder="เช่น น้องมิ้นท์, คุณเอก, นักศึกษาบัญชี"
-                    className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
+                    placeholder="เช่น คุณมิ้นท์, คุณเอก, ฝ่ายการเงิน"
+                    className="w-full bg-[var(--paper)] border border-[var(--rule)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
                   />
                 </div>
                 <div>
@@ -273,15 +266,15 @@ export default function CustomerReviews({ initialReviews }: Props) {
                     maxLength={100}
                     value={lineUid}
                     onChange={(e) => setLineUid(e.target.value)}
-                    placeholder="ไม่บังคับ — เก็บเป็นความลับเฉพาะแอดมิน"
-                    className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
+                    placeholder="ไม่บังคับ — เก็บเป็นความลับ"
+                    className="w-full bg-[var(--paper)] border border-[var(--rule)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
-                  ความคิดเห็น / ประสบการณ์การใช้บริการ *
+                  ความคิดเห็น *
                 </label>
                 <textarea
                   required
@@ -289,31 +282,31 @@ export default function CustomerReviews({ initialReviews }: Props) {
                   maxLength={1000}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="บอกเล่าความประทับใจ เช่น งานละเอียดตรงบรีฟ ส่งตรงเวลา อธิบายเข้าใจง่าย..."
-                  className="w-full bg-[var(--paper)] border border-[var(--rule-strong)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-[3px] px-3.5 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition resize-none"
+                  placeholder="บอกเล่าประสบการณ์ เช่น งานละเอียดตรงบรีฟ ส่งตรงเวลา อธิบายเข้าใจง่าย..."
+                  className="w-full bg-[var(--paper)] border border-[var(--rule)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition resize-none"
                 />
               </div>
 
               {formError && (
-                <div className="bg-[#B83A2D]/8 border border-[#B83A2D]/40 text-[var(--accent)] text-xs rounded-[3px] p-3">
+                <div className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg p-3">
                   {formError}
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-1">
+              <div className="flex justify-end gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-5 py-2.5 rounded-[3px] text-xs sm:text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] border border-transparent hover:border-[var(--rule)] transition cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-[var(--ink)] hover:bg-[#2a2a28] disabled:opacity-60 text-[var(--paper)] font-medium px-6 py-2.5 rounded-[3px] text-xs sm:text-sm transition cursor-pointer"
+                  className="bg-[var(--ink)] hover:bg-black disabled:opacity-60 text-white font-medium px-5 py-2 rounded-lg text-xs sm:text-sm transition cursor-pointer"
                 >
-                  {isSubmitting ? "กำลังบันทึก..." : "บันทึกรีวิว"}
+                  {isSubmitting ? "กำลังบันทึก..." : "ส่งรีวิว"}
                 </button>
               </div>
             </form>
@@ -321,44 +314,41 @@ export default function CustomerReviews({ initialReviews }: Props) {
         </div>
       )}
 
-      {/* Editorial Quote Slips */}
+      {/* Clean Review Cards */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] p-6 space-y-4 opacity-70"
+              className="bg-[var(--sheet)] rounded-xl border border-[var(--rule)] p-6 space-y-4 opacity-70"
             >
-              <div className="h-3 w-24 bg-[var(--paper-subtle)]" />
+              <div className="h-3 w-20 bg-[var(--paper-subtle)] rounded" />
               <div className="space-y-2">
-                <div className="h-3 w-full bg-[var(--paper-subtle)]" />
-                <div className="h-3 w-4/5 bg-[var(--paper-subtle)]" />
+                <div className="h-3 w-full bg-[var(--paper-subtle)] rounded" />
+                <div className="h-3 w-4/5 bg-[var(--paper-subtle)] rounded" />
               </div>
-              <div className="h-3 w-32 bg-[var(--paper-subtle)]" />
             </div>
           ))}
         </div>
       ) : reviews.length === 0 ? (
-        <div className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] p-10 text-center space-y-2">
+        <div className="bg-[var(--sheet)] rounded-xl border border-[var(--rule)] p-10 text-center space-y-1.5">
           <p className="font-semibold text-[var(--ink)]">ยังไม่มีรีวิวในขณะนี้</p>
           <p className="text-xs text-[var(--ink-muted)]">
-            มาเป็นคนแรกที่แบ่งปันประสบการณ์การใช้บริการให้เราได้ครับ
+            มาเป็นคนแรกที่แบ่งปันประสบการณ์การใช้บริการได้ครับ
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {reviews.map((rev, idx) => {
-            const initial = rev.authorName.trim().charAt(0).toUpperCase() || "U";
-            const slipNumber = String(idx + 1).padStart(2, "0");
-
+          {reviews.map((rev) => {
+            const display = formatReviewDisplay(rev.authorName, rev.comment);
             return (
               <article
                 key={rev.id}
-                className="bg-[var(--sheet)] rounded-[3px] border border-[var(--rule)] hover:border-[var(--rule-strong)] p-6 transition flex flex-col justify-between gap-5"
+                className="bg-[var(--sheet)] rounded-xl border border-[var(--rule)] p-6 flex flex-col justify-between gap-4"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--rule)]">
-                    <div className="flex items-center gap-0.5 text-[#9A6B21]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-0.5 text-amber-500">
                       {[1, 2, 3, 4, 5].map((s) => (
                         <StarIcon
                           key={s}
@@ -376,29 +366,14 @@ export default function CustomerReviews({ initialReviews }: Props) {
                     </time>
                   </div>
 
-                  <p className="text-sm text-[var(--ink)] leading-[1.85] whitespace-pre-line">
-                    &ldquo;{rev.comment}&rdquo;
+                  <p className="text-sm text-[var(--ink)] leading-relaxed whitespace-pre-line">
+                    &ldquo;{display.comment}&rdquo;
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-4 border-t border-[var(--rule)]">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-8 h-8 rounded-[2px] bg-[var(--paper)] border border-[var(--rule-strong)] text-[var(--ink)] font-ledger font-semibold text-xs flex items-center justify-center shrink-0">
-                      {initial}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--ink)] truncate">
-                        {rev.authorName}
-                      </p>
-                      <p className="text-[11px] text-[var(--ink-faint)]">
-                        ลูกค้าผู้ใช้บริการจริง
-                      </p>
-                    </div>
-                  </div>
-                  <span className="font-ledger text-[10px] text-[var(--ink-faint)] shrink-0">
-                    #{slipNumber}
-                  </span>
-                </div>
+                <p className="text-xs font-semibold text-[var(--ink-muted)] pt-3 border-t border-[var(--rule)] truncate">
+                  {display.authorName}
+                </p>
               </article>
             );
           })}

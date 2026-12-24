@@ -20,16 +20,16 @@ export default function CopyLineButton({ url }: { url: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`w-full py-2.5 px-4 rounded-[3px] text-xs font-medium border transition flex items-center justify-center gap-2 cursor-pointer ${
+      className={`w-full py-3 px-4 rounded-lg text-sm font-medium border transition flex items-center justify-center gap-2 cursor-pointer ${
         copied
-          ? "bg-[var(--ink)] border-[var(--ink)] text-[var(--paper)]"
+          ? "bg-[var(--ink)] border-[var(--ink)] text-white"
           : "bg-[var(--sheet)] hover:bg-[var(--paper-subtle)] border-[var(--rule-strong)] text-[var(--ink)]"
       }`}
     >
       {copied ? (
-        <CheckIcon className="w-3.5 h-3.5 text-[var(--line-brand)]" />
+        <CheckIcon className="w-4 h-4 text-[var(--line-brand)]" />
       ) : (
-        <CopyIcon className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+        <CopyIcon className="w-4 h-4 text-[var(--ink-muted)]" />
       )}
       <span>{copied ? "คัดลอกลิงก์ LINE เรียบร้อยแล้ว" : "คัดลอกลิงก์แอดไลน์"}</span>
     </button>

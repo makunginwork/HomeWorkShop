@@ -65,9 +65,9 @@ async function prepare() {
         { name: 'สถิติและการวิจัย SPSS', slug: 'spss-research', icon: '📈', sortOrder: 4 },
         { name: 'รายงานและสารสนเทศ', slug: 'reports', icon: '📄', sortOrder: 5 },
         { name: 'งานนำเสนอ & Canva', slug: 'presentation', icon: '🎨', sortOrder: 6 },
-        { name: 'วิศวกรรมและวิชาคำนวณ', slug: 'engineering', icon: '⚙️', sortOrder: 7 },
+        { name: 'โมเดลคำนวณและวิศวกรรม', slug: 'engineering', icon: '⚙️', sortOrder: 7 },
         { name: 'กฎหมายธุรกิจและการบัญชี', slug: 'law', icon: '⚖️', sortOrder: 8 },
-        { name: 'แบบฝึกหัดและใบงาน', slug: 'assignments', icon: '✏️', sortOrder: 9 },
+        { name: 'วิเคราะห์โจทย์และสรุปข้อมูลเฉพาะทาง', slug: 'assignments', icon: '✏️', sortOrder: 9 },
       ];
 
       await Promise.all(

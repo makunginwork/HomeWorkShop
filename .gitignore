@@ -46,3 +46,24 @@ next-env.d.ts
 # uploaded portfolio images (allow committed curated portfolio assets, ignore runtime user uploads)
 /public/uploads/*
 !/public/uploads/curated/
+
+# Local AI IDE & agent configs
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+71825.jpg
+
+# Local-only one-off asset inventory & migration helpers
+scripts/real_files_utf8.json
+scripts/work_files_inventory.json
+scripts/captured_items.json
+scripts/capture_*.py
+scripts/render_downloads_portfolio.py
+scripts/generate_all_real_captures.py
+scripts/update_seed_with_real_captures.py
+scripts/find-*.js
+scripts/inspect-*.js
+scripts/seed-*.js
+scripts/clean-old-categories.js
+scripts/wipe-all-portfolios.js

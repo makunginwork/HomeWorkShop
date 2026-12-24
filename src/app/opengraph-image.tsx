@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { BRAND } from "@/lib/brand";
 
-export const alt = `${BRAND.name} — Academic, Excel, Accounting, SPSS & Presentation Studio`;
+export const alt = `${BRAND.name} — Business Data, Financial Models, SPSS & Presentation Studio`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,13 +15,12 @@ export default function OpenGraphImage() {
           height: "100%",
           width: "100%",
           display: "flex",
-          padding: "36px",
-          backgroundColor: "#F7F5F0",
-          color: "#161615",
-          fontFamily: "Georgia, serif",
+          padding: "40px",
+          backgroundColor: "#FAFAF8",
+          color: "#18181B",
+          fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
-        {/* Outer Editorial Hairline Frame */}
         <div
           style={{
             height: "100%",
@@ -29,35 +28,45 @@ export default function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            padding: "48px 56px",
-            backgroundColor: "#FCFBF8",
-            border: "1.5px solid #161615",
+            padding: "52px 56px",
+            backgroundColor: "#FFFFFF",
+            borderRadius: "20px",
+            border: "1px solid #E6E4DF",
           }}
         >
-          {/* Top Masthead Strip */}
+          {/* Top Brand Bar */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
               paddingBottom: "24px",
-              borderBottom: "1px solid rgba(22, 22, 21, 0.22)",
+              borderBottom: "1px solid #E6E4DF",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
               <div
                 style={{
-                  width: "10px",
-                  height: "10px",
-                  backgroundColor: "#B83A2D",
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "8px",
+                  backgroundColor: "#18181B",
+                  color: "#FFFFFF",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "16px",
+                  fontWeight: 700,
                 }}
-              />
+              >
+                TF
+              </div>
               <span
                 style={{
                   fontSize: "24px",
                   fontWeight: 700,
-                  letterSpacing: "-0.01em",
-                  color: "#161615",
+                  letterSpacing: "-0.02em",
+                  color: "#18181B",
                 }}
               >
                 {BRAND.name}
@@ -68,83 +77,87 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "16px",
                 fontFamily: "monospace",
-                color: "#5C5852",
-                letterSpacing: "0.04em",
+                color: "#71717A",
               }}
             >
               {host}
             </span>
           </div>
 
-          {/* Center Calling Card Headline */}
+          {/* Center Value Proposition */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "20px",
+              gap: "18px",
               maxWidth: "960px",
             }}
           >
             <div
               style={{
-                fontSize: "15px",
-                fontFamily: "monospace",
-                letterSpacing: "0.14em",
-                color: "#B83A2D",
-                textTransform: "uppercase",
-                display: "flex",
-              }}
-            >
-              EDITORIAL DOCUMENTATION &amp; DATA ATELIER
-            </div>
-            <div
-              style={{
-                fontSize: "60px",
+                fontSize: "54px",
                 fontWeight: 700,
-                lineHeight: 1.1,
-                letterSpacing: "-0.025em",
-                color: "#161615",
+                lineHeight: 1.15,
+                letterSpacing: "-0.03em",
+                color: "#18181B",
                 display: "flex",
                 flexDirection: "column",
               }}
             >
-              <span>Academic, Financial &amp;</span>
-              <span>Research Documentation.</span>
+              <span>Business Documentation,</span>
+              <span>Financial Models &amp; Data Studio.</span>
             </div>
             <div
               style={{
                 fontSize: "22px",
-                fontFamily: "system-ui, sans-serif",
-                color: "#5C5852",
-                lineHeight: 1.45,
+                color: "#52525B",
+                lineHeight: 1.5,
                 display: "flex",
               }}
             >
-              Excel Models · Accounting · SPSS Research · Word Reports (APA) · Pitch Decks
+              Excel Models · Financial Analysis · SPSS Statistics · Document Formatting · Pitch Decks
             </div>
           </div>
 
-          {/* Bottom Ledger Specification Footer */}
+          {/* Bottom Strip */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
               paddingTop: "22px",
-              borderTop: "1px solid rgba(22, 22, 21, 0.22)",
-              fontFamily: "monospace",
-              fontSize: "15px",
-              color: "#5C5852",
+              borderTop: "1px solid #E6E4DF",
+              fontSize: "16px",
+              color: "#52525B",
             }}
           >
-            <div style={{ display: "flex", gap: "24px" }}>
-              <span>.XLSX</span>
-              <span>.SAV</span>
-              <span>.DOCX</span>
-              <span>.PPTX</span>
+            <div style={{ display: "flex", gap: "16px", fontFamily: "monospace" }}>
+              <span>Excel</span>
+              <span>·</span>
+              <span>SPSS</span>
+              <span>·</span>
+              <span>Word</span>
+              <span>·</span>
+              <span>Canva</span>
             </div>
-            <div style={{ display: "flex", color: "#161615", fontWeight: 600 }}>
-              100% CONFIDENTIAL · ON-TIME DELIVERY
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                color: "#18181B",
+                fontWeight: 600,
+              }}
+            >
+              <span
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "999px",
+                  backgroundColor: "#06C755",
+                }}
+              />
+              <span>Confidential · On-Time Delivery</span>
             </div>
           </div>
         </div>
