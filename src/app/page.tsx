@@ -27,7 +27,7 @@ import {
 export const revalidate = 3600;
 
 const SERVICE_SUMMARIES: Record<string, string> = {
-  "excel-models": "ผูกสูตรคำนวณอัตโนมัติ, CVP, จุดคุ้มทุน และกราฟสรุปข้อมูล",
+  "excel-models": "ผูกสูตรคำนวณอัตโนมัติ, คำนวณจุดคุ้มทุน (CVP) และกราฟสรุปข้อมูล",
   accounting: "สมุดรายวัน, งบการเงิน, วิเคราะห์อัตราส่วน และบัญชีต้นทุน",
   "business-plan": "แผนธุรกิจ, Business Model Canvas และกลยุทธ์การตลาด 7Ps",
   "spss-research": "ไฟล์ .sav, Cronbach's Alpha, t-test, ANOVA และแปลผลตาราง",

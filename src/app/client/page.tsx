@@ -185,7 +185,7 @@ function ClientOrderTrackerInner() {
 
       if (!Array.isArray(data) || data.length === 0) {
         setErrorMessage(
-          "ไม่พบข้อมูลออเดอร์ที่ตรงกับคำค้นหา กรุณาตรวจสอบรหัสงาน (เช่น HW-1234) หรือเบอร์โทรศัพท์"
+          "ไม่พบข้อมูลออเดอร์ที่ตรงกับคำค้นหา กรุณาตรวจสอบรหัสงาน (เช่น HW-2401) หรือเบอร์โทรศัพท์"
         );
         setOrders([]);
       } else {
@@ -217,7 +217,7 @@ function ClientOrderTrackerInner() {
           setOrders([]);
         } else if (!Array.isArray(data) || data.length === 0) {
           setErrorMessage(
-            "ไม่พบข้อมูลออเดอร์ที่ตรงกับคำค้นหา กรุณาตรวจสอบรหัสงาน (เช่น HW-1234) หรือเบอร์โทรศัพท์"
+            "ไม่พบข้อมูลออเดอร์ที่ตรงกับคำค้นหา กรุณาตรวจสอบรหัสงาน (เช่น HW-2401) หรือเบอร์โทรศัพท์"
           );
           setOrders([]);
         } else {
@@ -291,7 +291,7 @@ function ClientOrderTrackerInner() {
             disabled={isLoading}
             className="w-full bg-[var(--ink)] hover:bg-black text-white font-semibold py-3 rounded-lg text-sm transition disabled:opacity-60 cursor-pointer"
           >
-            {isLoading ? "กำลังตรวจสอบข้อมูล..." : "ตรวจสอบสถานะงาน"}
+            {isLoading ? "กำลังค้นหาข้อมูลออเดอร์ (รอสักครู่)..." : "ตรวจสอบสถานะงาน"}
           </button>
         </form>
 

@@ -101,7 +101,7 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
               : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
           }`}
         >
-          สร้างใบบรีฟประเมินราคา
+          ช่วยร่างข้อความสั่งงาน
         </button>
       </div>
 
@@ -125,7 +125,7 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
               className="flex items-center justify-center gap-2.5 w-full bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold py-3.5 px-5 rounded-lg transition text-sm sm:text-base shadow-xs"
             >
               <LineIcon className="w-5 h-5" />
-              <span>เปิดแชท LINE OA ({BRAND.name})</span>
+              <span>เปิดแชท LINE ({BRAND.name})</span>
               <ExternalLinkIcon className="w-4 h-4 opacity-85" />
             </a>
             <CopyLineButton url={lineUrl} />
@@ -167,10 +167,10 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
         <div className="p-6 sm:p-8 space-y-5">
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-[var(--ink)]">
-              สร้างใบบรีฟงานอัตโนมัติ
+              แบบฟอร์มช่วยร่างข้อความสั่งงาน
             </h2>
             <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
-              กรอกข้อมูลคร่าวๆ เพื่อสร้างข้อความสรุปพร้อมคัดลอกส่งในแชท LINE ให้ประเมินราคาได้ไวขึ้น
+              กรอกข้อมูลคร่าวๆ ด้านล่าง ระบบจะเขียนข้อความสุภาพพร้อมส่งให้คุณนำไปวางในแชท LINE ได้ทันที
             </p>
           </div>
 
@@ -194,7 +194,7 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[var(--ink)] mb-1.5">
-                  วันกำหนดส่ง (ถ้ามี)
+                  วันกำหนดส่ง (ไม่บังคับ)
                 </label>
                 <input
                   type="date"
@@ -202,6 +202,9 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
                   onChange={(e) => setDeadline(e.target.value)}
                   className="w-full font-ledger bg-[var(--paper)] border border-[var(--rule)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition"
                 />
+                <p className="text-[11px] text-[var(--ink-faint)] mt-1">
+                  เลือกจากปฏิทิน หรือเว้นว่างไว้แล้วแจ้งในแชทก็ได้ครับ
+                </p>
               </div>
             </div>
 
@@ -213,7 +216,7 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                placeholder="เช่น วิเคราะห์งบการเงิน 3 ปี, รัน SPSS แบบสอบถาม 400 ชุด, สไลด์นำเสนอ 15 หน้า"
+                placeholder="เช่น วิเคราะห์งบการเงิน 3 ปี, ทำตารางรายรับรายจ่าย, สไลด์นำเสนอ 15 หน้า"
                 className="w-full bg-[var(--paper)] border border-[var(--rule)] focus:bg-[var(--sheet)] focus:border-[var(--ink)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] outline-none transition"
               />
             </div>
@@ -232,30 +235,11 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
             </div>
           </div>
 
-          {/* Preview Box */}
-          <div className="bg-[var(--paper)] border border-[var(--rule)] rounded-xl p-4 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[var(--ink-muted)]">
-                ข้อความพร้อมส่งในแชท LINE
-              </span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--paper-subtle)] border border-[var(--rule)] bg-[var(--sheet)] px-2.5 py-1 rounded-md transition cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <CheckIcon className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">คัดลอกแล้ว</span>
-                  </>
-                ) : (
-                  <>
-                    <CopyIcon className="w-3.5 h-3.5" />
-                    <span>คัดลอก</span>
-                  </>
-                )}
-              </button>
-            </div>
+          {/* Preview Box (Single Copy Flow Below — Zero Duplicate Copy Buttons) */}
+          <div className="bg-[var(--paper)] border border-[var(--rule)] rounded-xl p-4 space-y-2">
+            <span className="block text-xs font-medium text-[var(--ink-muted)]">
+              ตัวอย่างข้อความที่จะส่งในแชท LINE
+            </span>
             <pre className="text-xs sm:text-[13px] text-[var(--ink)] whitespace-pre-wrap font-sans leading-relaxed">
               {briefText}
             </pre>
@@ -273,7 +257,7 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
               ) : (
                 <CopyIcon className="w-4 h-4" />
               )}
-              <span>{copied ? "คัดลอกเรียบร้อย" : "1. คัดลอกข้อความ"}</span>
+              <span>{copied ? "คัดลอกข้อความเรียบร้อย!" : "1. คัดลอกข้อความนี้"}</span>
             </button>
             <a
               href={lineUrl}
@@ -282,7 +266,7 @@ function OrderBriefBuilderInner({ lineUrl }: Props) {
               className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold py-3 px-4 rounded-lg text-sm transition"
             >
               <LineIcon className="w-4 h-4" />
-              <span>2. เปิดแชท LINE</span>
+              <span>2. เปิดแชท LINE เพื่อส่ง</span>
               <ExternalLinkIcon className="w-3.5 h-3.5 opacity-85" />
             </a>
           </div>

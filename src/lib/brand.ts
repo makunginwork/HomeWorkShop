@@ -26,7 +26,7 @@ export function formatCategoryName(slug: string, rawName: string): string {
 }
 
 export function formatPortfolioTitle(title: string): string {
-  const cleaned = title.replace(/^\[[^\]]+\]\s*/, "").trim();
+  const cleaned = title.trim().replace(/^\[[^\]]+\]\s*/, "").trim();
   if (cleaned === "การบัญชีการเงิน") {
     return "รายงานวิเคราะห์งบการเงินและอัตราส่วนทางการเงิน (ข้อมูล ก.ล.ต.)";
   }

@@ -419,8 +419,36 @@ export default function PortfolioGallery({
             className="bg-[var(--sheet)] rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col lg:flex-row overflow-hidden shadow-2xl animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Left: Image Stage + Filmstrip */}
-            <div className="flex-1 bg-[#141416] flex flex-col min-h-[44vh] lg:min-h-[72vh] relative select-none">
+            {/* Left: Image Stage with Dedicated Non-Overlapping Top Bar + Filmstrip */}
+            <div className="flex-1 bg-[#141416] flex flex-col min-h-[46vh] lg:min-h-[74vh] relative select-none">
+              {/* Dedicated Top Toolbar (Never Overlaps Document Numbers When Zoomed) */}
+              <div className="bg-[#1C1C1F] border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+                <span className="bg-white/10 text-white font-ledger text-xs font-medium px-3 py-1.5 rounded-full">
+                  ภาพที่ {currentImageIndex + 1} / {Math.max(1, activeImages.length)}
+                </span>
+
+                <div className="flex items-center gap-2">
+                  {activeImages.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setIsZoomed((z) => !z)}
+                      className="h-10 px-4 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition cursor-pointer"
+                    >
+                      {isZoomed ? "ย่อภาพกลับ" : "ซูมขยาย"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={closeLightbox}
+                    aria-label="ปิดหน้าต่าง"
+                    className="lg:hidden h-10 px-3.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <CloseIcon className="w-4 h-4" />
+                    <span>ปิด</span>
+                  </button>
+                </div>
+              </div>
+
               <div
                 className="flex-1 flex items-center justify-center relative overflow-auto p-4 sm:p-6"
                 onTouchStart={handleTouchStart}
@@ -436,7 +464,7 @@ export default function PortfolioGallery({
                       className={`transition-all duration-300 rounded-md ${
                         isZoomed
                           ? "w-[165%] max-w-none cursor-zoom-out"
-                          : "max-h-[58vh] lg:max-h-[68vh] max-w-full object-contain cursor-zoom-in"
+                          : "max-h-[54vh] lg:max-h-[66vh] max-w-full object-contain cursor-zoom-in"
                       }`}
                     />
 
@@ -446,7 +474,7 @@ export default function PortfolioGallery({
                           type="button"
                           onClick={prevImage}
                           aria-label="ภาพก่อนหน้า"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/15 transition cursor-pointer text-lg"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center border border-white/20 transition cursor-pointer text-xl"
                         >
                           &lsaquo;
                         </button>
@@ -454,26 +482,12 @@ export default function PortfolioGallery({
                           type="button"
                           onClick={nextImage}
                           aria-label="ภาพถัดไป"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/15 transition cursor-pointer text-lg"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center border border-white/20 transition cursor-pointer text-xl"
                         >
                           &rsaquo;
                         </button>
                       </>
                     )}
-
-                    {/* Top Controls */}
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                      <span className="bg-black/70 text-white font-ledger text-xs px-3 py-1 rounded-full pointer-events-auto">
-                        {currentImageIndex + 1} / {activeImages.length}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setIsZoomed((z) => !z)}
-                        className="bg-black/70 hover:bg-black text-white text-xs font-medium px-3.5 py-1.5 rounded-full transition pointer-events-auto cursor-pointer"
-                      >
-                        {isZoomed ? "ย่อภาพ" : "ซูมขยาย"}
-                      </button>
-                    </div>
                   </>
                 ) : (
                   <p className="text-sm text-white/60">ผลงานนี้ไม่มีภาพตัวอย่าง</p>
@@ -482,7 +496,7 @@ export default function PortfolioGallery({
 
               {/* Thumbnail Strip */}
               {activeImages.length > 1 && (
-                <div className="bg-[#1C1C1F] border-t border-white/10 px-4 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div className="bg-[#1C1C1F] border-t border-white/10 px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
                   {activeImages.map((imgUrl, idx) => {
                     const isCurrent = idx === currentImageIndex;
                     return (
@@ -493,6 +507,7 @@ export default function PortfolioGallery({
                           setIsZoomed(false);
                           setCurrentImageIndex(idx);
                         }}
+                        aria-label={`ดูภาพที่ ${idx + 1}`}
                         className={`relative w-14 h-10 rounded-md overflow-hidden shrink-0 border-2 transition cursor-pointer ${
                           isCurrent
                             ? "border-white opacity-100"
@@ -508,12 +523,15 @@ export default function PortfolioGallery({
                       </button>
                     );
                   })}
+                  <span className="text-[11px] text-white/50 whitespace-nowrap pl-1 pr-2 shrink-0">
+                    เลื่อนดูเพิ่มเติม &rarr;
+                  </span>
                 </div>
               )}
             </div>
 
             {/* Right: Clean Detail Sidebar */}
-            <div className="w-full lg:w-96 bg-[var(--sheet)] text-[var(--ink)] flex flex-col max-h-[42vh] lg:max-h-full border-t lg:border-t-0 lg:border-l border-[var(--rule)]">
+            <div className="w-full lg:w-96 bg-[var(--sheet)] text-[var(--ink)] flex flex-col max-h-[38vh] lg:max-h-full border-t lg:border-t-0 lg:border-l border-[var(--rule)]">
               <div className="p-5 border-b border-[var(--rule)] flex items-start justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <p className="text-xs font-medium text-[var(--ink-faint)]">
@@ -527,9 +545,9 @@ export default function PortfolioGallery({
                   type="button"
                   onClick={closeLightbox}
                   aria-label="ปิดหน้าต่าง"
-                  className="w-8 h-8 rounded-lg hover:bg-[var(--paper-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center shrink-0 transition cursor-pointer"
+                  className="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[var(--rule)] hover:bg-[var(--paper-subtle)] text-[var(--ink)] shrink-0 transition cursor-pointer"
                 >
-                  <CloseIcon className="w-4 h-4" />
+                  <CloseIcon className="w-5 h-5" />
                 </button>
               </div>
 

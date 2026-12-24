@@ -65,7 +65,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2.5 shrink-0">
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-lg transition shadow-xs"
+            className="inline-flex items-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-xs sm:text-sm font-semibold h-10 px-4 rounded-lg transition shadow-xs"
           >
             <LineIcon className="w-4 h-4" />
             <span className="hidden sm:inline">ติดต่องานทาง LINE</span>
@@ -77,7 +77,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "ปิดเมนูนำทาง" : "เปิดเมนูนำทาง"}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--rule)] bg-[var(--sheet)] text-[var(--ink)] hover:bg-[var(--paper-subtle)] transition cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[var(--rule)] bg-[var(--sheet)] text-[var(--ink)] hover:bg-[var(--paper-subtle)] transition cursor-pointer"
           >
             {mobileOpen ? (
               <CloseIcon className="w-4 h-4" />
