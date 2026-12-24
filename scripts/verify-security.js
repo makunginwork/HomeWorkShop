@@ -196,6 +196,21 @@ async function runTests() {
           headers: { Cookie: adminCookie },
         });
       }
+      // Clean up the temporary verification customer so no orphan rows accumulate
+      try {
+        const { PrismaClient } = require("@prisma/client");
+        const prisma = new PrismaClient();
+        await prisma.customer.deleteMany({
+          where: {
+            displayName: "__VerificationTestCustomer__",
+            phone: "0990009999",
+            orders: { none: {} },
+          },
+        });
+        await prisma.$disconnect();
+      } catch {
+        // Ignore if Prisma cleanup isn't reachable
+      }
     }
 
     // 8. Logout clears cookie

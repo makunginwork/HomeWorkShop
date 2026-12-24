@@ -96,4 +96,15 @@ describe("Security, Integrity & Anti-Clutter Static Contracts", () => {
       `Admin API route(s) missing verifyAdminToken: ${unprotected.join(", ")}`
     );
   });
+
+  it("never runs destructive --accept-data-loss in build preparation scripts", () => {
+    const prepareScript = fs.readFileSync(
+      path.join(ROOT, "scripts", "prepare-db.js"),
+      "utf8"
+    );
+    assert.ok(
+      !prepareScript.includes("db push --accept-data-loss"),
+      "prepare-db.js must not run destructive prisma db push --accept-data-loss during build"
+    );
+  });
 });

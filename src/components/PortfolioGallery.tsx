@@ -423,9 +423,31 @@ export default function PortfolioGallery({
             <div className="flex-1 bg-[#141416] flex flex-col min-h-[46vh] lg:min-h-[74vh] relative select-none">
               {/* Dedicated Top Toolbar (Never Overlaps Document Numbers When Zoomed) */}
               <div className="bg-[#1C1C1F] border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
-                <span className="bg-white/10 text-white font-ledger text-xs font-medium px-3 py-1.5 rounded-full">
-                  ภาพที่ {currentImageIndex + 1} / {Math.max(1, activeImages.length)}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {activeImages.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={prevImage}
+                      aria-label="ภาพก่อนหน้า"
+                      className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer text-lg"
+                    >
+                      &lsaquo;
+                    </button>
+                  )}
+                  <span className="bg-white/10 text-white font-ledger text-xs font-medium px-3 py-1.5 rounded-full">
+                    ภาพที่ {currentImageIndex + 1} / {Math.max(1, activeImages.length)}
+                  </span>
+                  {activeImages.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={nextImage}
+                      aria-label="ภาพถัดไป"
+                      className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer text-lg"
+                    >
+                      &rsaquo;
+                    </button>
+                  )}
+                </div>
 
                 <div className="flex items-center gap-2">
                   {activeImages.length > 0 && (
@@ -468,13 +490,13 @@ export default function PortfolioGallery({
                       }`}
                     />
 
-                    {activeImages.length > 1 && (
+                    {activeImages.length > 1 && !isZoomed && (
                       <>
                         <button
                           type="button"
                           onClick={prevImage}
                           aria-label="ภาพก่อนหน้า"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center border border-white/20 transition cursor-pointer text-xl"
+                          className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black text-white items-center justify-center border border-white/20 transition cursor-pointer text-xl"
                         >
                           &lsaquo;
                         </button>
@@ -482,7 +504,7 @@ export default function PortfolioGallery({
                           type="button"
                           onClick={nextImage}
                           aria-label="ภาพถัดไป"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center border border-white/20 transition cursor-pointer text-xl"
+                          className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/75 hover:bg-black text-white items-center justify-center border border-white/20 transition cursor-pointer text-xl"
                         >
                           &rsaquo;
                         </button>
